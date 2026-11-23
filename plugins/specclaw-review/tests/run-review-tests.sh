@@ -470,6 +470,7 @@ assert "hooks/recall" in h["UserPromptSubmit"][0]["hooks"][0]["command"]
 assert [x for x in h["PostToolUse"] if x["matcher"] == "Skill" and "hooks/recall" in x["hooks"][0]["command"]]
 PY'
 check "AC-8 the rulebook carries B11 and B12" '"$SR" rules 2>/dev/null | grep -q "B11 " && "$SR" rules 2>/dev/null | grep -q "B12 "'
+check "073 AC-2 rules prints the rulebook when stdout is a cp1252 pipe (Windows default)" 'PYTHONIOENCODING=cp1252 PYTHONUTF8=0 "$SR" rules 2>/dev/null | grep -q "→"'
 
 # 064 AC-1: verdict --head binds the clean verdict to one exact SHA (no records-only drift).
 mkrepo "$TMP/h1"
