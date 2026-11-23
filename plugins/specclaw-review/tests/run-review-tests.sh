@@ -16,6 +16,8 @@ ko() { echo "FAIL: $1"; FAILS=$((FAILS + 1)); }
 check() { if eval "$2"; then ok "$1"; else ko "$1"; fi; }
 
 TMP="$(mktemp -d)"
+# Git Bash: /tmp/... means nothing to a Windows program that reads it as text (JSON, config.yaml); cygpath -m gives C:/...
+TMPW="$(cygpath -m "$TMP" 2>/dev/null || printf %s "$TMP")"
 if [ -n "${KEEP:-}" ]; then echo "TMP=$TMP"; else trap 'rm -rf "$TMP"' EXIT; fi
 export PYTHONDONTWRITEBYTECODE=1 GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t
 
@@ -220,7 +222,7 @@ print(json.dumps([{"severity": "major", "rule": "D1" if design else "B1", "file"
                   {"severity": "major", "rule": "B1", "file": "README.md", "line": 1, "message": "doc", "scenario": "x"}]))
 PY
 mkdir -p "$TMP/calls"
-printf 'presets: []\ngit:\n  base_branch: main\nreview:\n  backend: "python3 %s/stub.py %s/calls"\n  passes: [review, design]\n  governance: ["GOV*.md"]\n' "$TMP" "$TMP" > .specclaw/config.yaml
+printf 'presets: []\ngit:\n  base_branch: main\nreview:\n  backend: "python3 %s/stub.py %s/calls"\n  passes: [review, design]\n  governance: ["GOV*.md"]\n' "$TMPW" "$TMPW" > .specclaw/config.yaml
 printf '# Governance\n- G1 first law\n' > GOV-law.md && printf '# Readme\nusage: helper_fn adds one\n' > README.md
 printf 'def helper_fn(a):\n    return a + 3\n' > a.py && git add -A && git commit -qm "code + readme"
 "$SR" run --change "$CH" >/dev/null
@@ -444,7 +446,7 @@ m.put(c.mem_dir, [{"rule": "B3", "file": "src/pay/export.py", "message": "memory
 PY
 hook() { printf '%s' "$1" | python3 "$RECALL"; }
 ctx() { hook "$1" | python3 -c 'import json,sys; print(json.load(sys.stdin)["hookSpecificOutput"]["additionalContext"])'; }
-p="$(ctx "{\"prompt\":\"/specclaw:plan 010-new\",\"cwd\":\"$TMP/rc/src\",\"hook_event_name\":\"UserPromptSubmit\"}")"
+p="$(ctx "{\"prompt\":\"/specclaw:plan 010-new\",\"cwd\":\"$TMPW/rc/src\",\"hook_event_name\":\"UserPromptSubmit\"}")"
 check "AC-1 /specclaw:plan: own lessons newest first, then memory for the change's files, capped at 3, as yes/no checks" 'python3 - "$p" <<"PY"
 import sys; t = sys.argv[1]; L = [l for l in t.splitlines() if l.startswith("- ")]
 assert len(L) == 3, t
@@ -452,18 +454,18 @@ assert "own newest lesson" in L[0] and "own older lesson" in L[1] and "memory le
 assert all("yes/no" in l for l in L) and "elsewhere" not in t
 PY'
 printf '  recall_k: 5\n' >> .specclaw/config.yaml
-SKILL_EV="{\"tool_name\":\"Skill\",\"tool_input\":{\"skill\":\"specclaw:build\",\"args\":\"010-new\"},\"cwd\":\"$TMP/rc\",\"hook_event_name\":\"PostToolUse\"}"
+SKILL_EV="{\"tool_name\":\"Skill\",\"tool_input\":{\"skill\":\"specclaw:build\",\"args\":\"010-new\"},\"cwd\":\"$TMPW/rc\",\"hook_event_name\":\"PostToolUse\"}"
 s="$(ctx "$SKILL_EV")"
 check "AC-1 a Skill call of specclaw:build recalls too; a similar lesson of another change follows memory" 'grep -q "bank queue export needs a timeout" <<<"$s" && ! grep -q "unrelated lesson" <<<"$s" && hook "$SKILL_EV" | grep -q "\"hookEventName\": \"PostToolUse\""'
-check "AC-1 other prompts and skills print nothing" '[ -z "$(hook "{\"prompt\":\"hello\",\"cwd\":\"$TMP/rc\"}")" ] && [ -z "$(hook "{\"tool_input\":{\"skill\":\"specclaw:verify\",\"args\":\"010-new\"},\"cwd\":\"$TMP/rc\"}")" ] && [ -z "$(hook "not json")" ]'
-u="$(ctx "{\"prompt\":\"/specclaw:build 404-none\",\"cwd\":\"$TMP/rc\",\"hook_event_name\":\"UserPromptSubmit\"}")"; urc=$?
+check "AC-1 other prompts and skills print nothing" '[ -z "$(hook "{\"prompt\":\"hello\",\"cwd\":\"$TMPW/rc\"}")" ] && [ -z "$(hook "{\"tool_input\":{\"skill\":\"specclaw:verify\",\"args\":\"010-new\"},\"cwd\":\"$TMPW/rc\"}")" ] && [ -z "$(hook "not json")" ]'
+u="$(ctx "{\"prompt\":\"/specclaw:build 404-none\",\"cwd\":\"$TMPW/rc\",\"hook_event_name\":\"UserPromptSubmit\"}")"; urc=$?
 check "AC-2 a missing change says recall unavailable, exit 0" '[ "$urc" = 0 ] && grep -q "recall unavailable" <<<"$u"'
 mkdir -p .specclaw/changes/012-lean && printf '# Change\nTouches `src/pay/export.py`.\n' > .specclaw/changes/012-lean/change.md
-check "AC-1 a lean change (change.md only) recalls memory for the files it names" 'ctx "{\"prompt\":\"/specclaw:build 012-lean\",\"cwd\":\"$TMP/rc\"}" | grep -q "memory lesson for export"'
+check "AC-1 a lean change (change.md only) recalls memory for the files it names" 'ctx "{\"prompt\":\"/specclaw:build 012-lean\",\"cwd\":\"$TMPW/rc\"}" | grep -q "memory lesson for export"'
 mkdir -p .specclaw/changes/011-empty
-check "AC-2 no lessons is said, not silent" 'ctx "{\"prompt\":\"/specclaw:plan 011-empty\",\"cwd\":\"$TMP/rc\"}" | grep -q "no past lessons"'
+check "AC-2 no lessons is said, not silent" 'ctx "{\"prompt\":\"/specclaw:plan 011-empty\",\"cwd\":\"$TMPW/rc\"}" | grep -q "no past lessons"'
 mkdir -p .specclaw/changes/012-locked && mkdir .specclaw/changes/012-locked/timeline.jsonl
-check "final-pass fix: an unreadable timeline says recall unavailable, never no past lessons" 'ctx "{\"prompt\":\"/specclaw:plan 012-locked\",\"cwd\":\"$TMP/rc\"}" | grep -q "recall unavailable"'
+check "final-pass fix: an unreadable timeline says recall unavailable, never no past lessons" 'ctx "{\"prompt\":\"/specclaw:plan 012-locked\",\"cwd\":\"$TMPW/rc\"}" | grep -q "recall unavailable"'
 check "AC-8 hooks.json registers recall on UserPromptSubmit and PostToolUse(Skill)" 'python3 - "$PLUGIN_DIR/hooks/hooks.json" <<"PY"
 import json, sys; h = json.load(open(sys.argv[1]))["hooks"]
 assert "hooks/recall" in h["UserPromptSubmit"][0]["hooks"][0]["command"]
