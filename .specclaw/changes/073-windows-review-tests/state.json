@@ -1,0 +1,13 @@
+{
+  "change": "073-windows-review-tests",
+  "phase": "verify",
+  "branch": "",
+  "size": "bounded",
+  "phases": {
+    "proposal": {"status":"approved","at":"2026-11-23T11:41:32Z"},
+    "spec": {"status":"done","at":"2026-11-23T11:42:51Z"},
+    "tasks": {"status":"done","at":"2026-11-23T11:42:53Z"},
+    "build": {"status":"done","at":"2026-11-23T12:15:35Z"},
+    "verify": {"status":"partial","at":"2026-11-23T16:06:13Z","verdict":"PARTIAL"}
+  }
+}
