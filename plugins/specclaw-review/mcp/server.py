@@ -102,6 +102,7 @@ def handle(msg):
 
 
 def main():
+    rc.utf8_streams()
     for line in sys.stdin:
         line = line.strip()
         if not line:

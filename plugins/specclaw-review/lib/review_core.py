@@ -196,6 +196,14 @@ class Config:
         return self.path("memory_dir", ".specclaw/review-memory")
 
 
+def utf8_streams():
+    """UTF-8 for stdin/stdout/stderr: Windows pipes default to cp1252, which cannot carry the rulebook's arrow or a
+    path like café. A closed fd or pythonw leaves a stream None, so skip those."""
+    for s in (sys.stdin, sys.stdout, sys.stderr):
+        if hasattr(s, "reconfigure"):
+            s.reconfigure(encoding="utf-8", errors="replace")  # a stray byte must not kill the MCP server
+
+
 # ─── git ─────────────────────────────────────────────────────────────────────
 
 def git(root, *args, check=True):

@@ -473,6 +473,16 @@ assert [x for x in h["PostToolUse"] if x["matcher"] == "Skill" and "hooks/recall
 PY'
 check "AC-8 the rulebook carries B11 and B12" '"$SR" rules 2>/dev/null | grep -q "B11 " && "$SR" rules 2>/dev/null | grep -q "B12 "'
 check "073 AC-2 rules prints the rulebook when stdout is a cp1252 pipe (Windows default)" 'PYTHONIOENCODING=cp1252 PYTHONUTF8=0 "$SR" rules 2>/dev/null | grep -q "→"'
+# 073 AC-5: stdin is UTF-8 too. Forcing cp1252 makes the old code misread a path like café or a request with U+014F.
+CAFE="$TMP/p073/caf$(printf '\303\251')"  # own parent: the 071 check makes $TMP/café too
+mkdir -p "$CAFE/.specclaw/changes/011-x" && printf 'review:\n  backend: cat\n' > "$CAFE/.specclaw/config.yaml"
+cafe_recall() { printf '{"prompt":"/specclaw:plan 011-x","cwd":"%s"}' "$(cygpath -m "$CAFE" 2>/dev/null || printf %s "$CAFE")" | PYTHONIOENCODING=cp1252 PYTHONUTF8=0 python3 "$RECALL"; }
+check "073 AC-5 recall hook finds a project under a non-ASCII path when stdin defaults to cp1252" 'cafe_recall | grep -q "no past lessons"'
+mcp_utf8() { printf '{"jsonrpc":"2.0","id":7,"method":"ping","params":{"x":"%s"}}\n' "$(printf '\305\217')" | PYTHONIOENCODING=cp1252 PYTHONUTF8=0 python3 "$PLUGIN_DIR/mcp/server.py"; }
+check "073 AC-5 MCP server answers a non-ASCII request when stdin defaults to cp1252" 'mcp_utf8 2>/dev/null | grep -q "id.: 7"'
+mcp_badbyte() { { printf '\377\n'; printf '{"jsonrpc":"2.0","id":7,"method":"ping"}\n'; } | PYTHONIOENCODING=cp1252 PYTHONUTF8=0 python3 "$PLUGIN_DIR/mcp/server.py"; }
+check "073 AC-5 MCP server survives a byte that is not UTF-8 and still answers the next request" 'mcp_badbyte 2>/dev/null | grep -q "id.: 7"'
+
 
 # 064 AC-1: verdict --head binds the clean verdict to one exact SHA (no records-only drift).
 mkrepo "$TMP/h1"

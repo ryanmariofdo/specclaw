@@ -25,12 +25,11 @@ import os
 import sys
 
 sys.dont_write_bytecode = True
-for _s in (sys.stdout, sys.stderr):  # Windows pipes default to cp1252; the rulebook holds "→"
-    if hasattr(_s, "reconfigure"):  # a closed fd or pythonw leaves the stream None
-        _s.reconfigure(encoding="utf-8")
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.realpath(__file__)), "..", "lib"))
 import review_core as rc  # noqa: E402
 import review_memory as mem  # noqa: E402
+
+rc.utf8_streams()
 
 
 def main(argv):

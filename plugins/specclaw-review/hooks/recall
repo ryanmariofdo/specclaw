@@ -80,6 +80,8 @@ def recall(root, change, verb):
 
 
 def main():
+    if hasattr(sys.stdin, "reconfigure"):  # Windows pipes default to cp1252; hook JSON is UTF-8. Inline: this hook imports review_core only when it must; stdout is json.dumps, always ASCII
+        sys.stdin.reconfigure(encoding="utf-8", errors="replace")
     try:
         event = json.load(sys.stdin)
     except ValueError:
