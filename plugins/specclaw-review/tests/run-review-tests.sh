@@ -479,7 +479,7 @@ mkrepo "$TMP/h1"
 out_json '[]'; "$SR" run --change "$CH" --final >/dev/null
 fh="$(git rev-parse HEAD)"
 o="$("$SR" verdict --change "$CH" --head "$fh")"; rc=$?
-check "064 AC-1 --head at the final-pass SHA exits 0 and prints the final round file" '[ "$rc" = 0 ] && [ "$(sed -n 2p <<<"$o")" = "$RD/round-1.json" ]'
+check "064 AC-1 --head at the final-pass SHA exits 0 and prints the final round file" '[ "$rc" = 0 ] && [ "$(sed -n 2p <<<"$o" | tr "\\\\" /)" = "$RD/round-1.json" ]'
 check "064 AC-1 --head at another SHA exits 1" '! "$SR" verdict --change "$CH" --head "$(git rev-parse HEAD~1)" >/dev/null'
 git add .specclaw && git commit -qm records
 check "064 AC-1 .specclaw-only commits after the final pass: --head at the new HEAD exits 0" '"$SR" verdict --change "$CH" --head "$(git rev-parse HEAD)" >/dev/null'
