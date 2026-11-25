@@ -1,0 +1,13 @@
+{
+  "findings": [
+    {"id": "F-1", "category": "Authentication", "cwe": "CWE-307", "severity": "High",
+     "title": "Sign-in has no attempt limit on app.example.test",
+     "location": {"endpoint": "POST https://app.example.test/api/auth/login", "file": "src/auth/login.js"}},
+    {"id": "F-2", "category": "Authorization", "cwe": 639, "severity": "critical",
+     "title": "Any user can read another user's order",
+     "location": {"endpoint": "GET /api/orders/12345?expand=items"}},
+    {"id": "F-3", "category": "Injection", "severity": "medium",
+     "title": "Search term reaches a SQL string (CWE-89)",
+     "location": "GET https://app.example.test/api/search?q=x"}
+  ]
+}

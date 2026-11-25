@@ -1,0 +1,47 @@
+{
+ "counts": {
+  "blocker": 0,
+  "major": 1,
+  "minor": 0
+ },
+ "escalated": [],
+ "files": [
+  "plugins/specclaw-review/lib/shannon_log.py",
+  "plugins/specclaw-review/tests/run-shannon-learn-tests.sh"
+ ],
+ "final": false,
+ "findings": [
+  {
+   "file": "plugins/specclaw-review/lib/shannon_log.py",
+   "fp": "c570afe06f78",
+   "in_delta": true,
+   "line": 43,
+   "message": "The fix is only partly a class fix. It treats any stderr containing the bare substring \"not a git repository\" as 'outside git'. Git uses that phrase for a broken repository too, not only for 'no repo found'. A stale or corrupt gitfile (for example a worktree whose main repo was moved) gives `fatal: not a git repository: /old/path/.git/worktrees/x`. That is 'could not ask git' again, and it still passes as outside git. Match only the two true no-repo messages: `not a git repository (or any of the parent directories)` and `not a git repository (or any parent up to mount point`. Treat every other non-zero result as ReviewError. Add table-driven cases for the stale-gitfile message, with and without the parenthesised suffix, alongside the dubious-ownership, unknown-error and empty-stderr cases.",
+   "original_severity": "major",
+   "pass": "review",
+   "pre_existing": false,
+   "rule": "B1",
+   "scenario": "The work tree has a `.git` file pointing at a missing gitdir, and SPECCLAW_SECURITY_LOG_DIR points inside it. `git rev-parse` exits 128 with 'fatal: not a git repository: /old/.git/worktrees/wt'. The substring check passes, log_dir() returns the path, and the private log is written inside the work tree.",
+   "severity": "major"
+  }
+ ],
+ "head": "9516b09030165c6b07caa0de79c5b82a042b25fa",
+ "impact": [
+  "plugins/specclaw/bin/specclaw-build",
+  "plugins/specclaw/bin/specclaw-run-long",
+  "plugins/specclaw/bin/specclaw-verify"
+ ],
+ "model": "sonnet",
+ "passes": [
+  "review"
+ ],
+ "prompt_chars": 14087,
+ "round": 6,
+ "since": "9b2f515",
+ "status": "open",
+ "system_chars": 8944,
+ "tier": "review",
+ "tools": "",
+ "ts_end": 1795612486,
+ "ts_start": 1795612466
+}

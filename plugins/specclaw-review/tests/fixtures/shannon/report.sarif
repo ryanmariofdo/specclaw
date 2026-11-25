@@ -1,0 +1,16 @@
+{
+  "version": "2.1.0",
+  "runs": [{
+    "tool": {"driver": {"name": "pentest", "rules": [
+      {"id": "auth-attempts", "name": "Authentication", "properties": {"tags": ["security", "CWE-307"]}},
+      {"id": "ssrf-fetch", "name": "Server-Side Request Forgery", "properties": {"tags": ["CWE-918"]}}
+    ]}},
+    "results": [
+      {"ruleId": "auth-attempts", "level": "error", "message": {"text": "Sign-in has no attempt limit"},
+       "locations": [{"physicalLocation": {"artifactLocation": {"uri": "src/auth/login.js"}}}],
+       "properties": {"endpoint": "POST https://app.example.test/api/auth/login"}},
+      {"ruleId": "ssrf-fetch", "level": "warning", "message": {"text": "Preview fetches any URL"},
+       "properties": {"endpoint": "POST /api/preview"}}
+    ]
+  }]
+}

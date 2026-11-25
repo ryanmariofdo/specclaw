@@ -1,0 +1,60 @@
+{
+ "counts": {
+  "blocker": 0,
+  "major": 0,
+  "minor": 2
+ },
+ "escalated": [],
+ "files": [
+  "plugins/specclaw-review/lib/shannon_log.py",
+  "plugins/specclaw-review/tests/run-shannon-learn-tests.sh"
+ ],
+ "final": false,
+ "findings": [
+  {
+   "file": "plugins/specclaw-review/lib/shannon_log.py",
+   "fp": "0da8e52bad0c",
+   "in_delta": true,
+   "line": 44,
+   "message": "NO_REPO matches git's English wording only, and the match is now case-sensitive. The `git rev-parse` call is not visible in this diff. If it does not force `LC_ALL=C` or `LANG=C` in its env, translated git output never matches. The class fix covers every English variant but not locales. Fix: pass `env={**os.environ, 'LC_ALL': 'C'}` to the subprocess and add a table case for a non-English message.",
+   "original_severity": "minor",
+   "pass": "review",
+   "pre_existing": false,
+   "rule": "B1",
+   "scenario": "LANG=de_DE.UTF-8 with git translations installed, log dir outside any repo: git prints a translated no-repo message, NO_REPO does not match, and log_dir() raises ReviewError. A valid setup is refused (fail closed, not a leak).",
+   "severity": "minor"
+  },
+  {
+   "file": "plugins/specclaw-review/tests/run-shannon-learn-tests.sh",
+   "fp": "55a454e9347b",
+   "in_delta": true,
+   "line": 112,
+   "message": "A literal `\\n` was left in the `for err in` list. Bash reads it as an extra word `n`, so the loop runs a bogus case with err='n'. The two new stale-gitfile cases do still run. The second loop's list also has a long run of spaces where a line break or continuation was clearly intended. Fix: put the list on one line, or use a real `\\` line continuation, and drop the stray `\\n`.",
+   "original_severity": "minor",
+   "pass": "review",
+   "pre_existing": false,
+   "rule": "B2",
+   "scenario": "Running the test script adds a check labelled \"git failing for another reason refuses the log dir: 'n'\", which tests nothing meaningful.",
+   "severity": "minor"
+  }
+ ],
+ "head": "32a29af7e5dff64f5afc8a425b28b5ab9dc907ae",
+ "impact": [
+  "plugins/specclaw/bin/specclaw-build",
+  "plugins/specclaw/bin/specclaw-run-long",
+  "plugins/specclaw/bin/specclaw-verify"
+ ],
+ "model": "sonnet",
+ "passes": [
+  "review"
+ ],
+ "prompt_chars": 15152,
+ "round": 7,
+ "since": "9516b09",
+ "status": "clean",
+ "system_chars": 8948,
+ "tier": "review",
+ "tools": "",
+ "ts_end": 1795612543,
+ "ts_start": 1795612519
+}

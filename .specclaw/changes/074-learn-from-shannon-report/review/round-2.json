@@ -1,0 +1,79 @@
+{
+ "counts": {
+  "blocker": 0,
+  "major": 2,
+  "minor": 0
+ },
+ "escalated": [],
+ "files": [
+  "plugins/specclaw-review/bin/specclaw-review",
+  "plugins/specclaw-review/lib/shannon.py",
+  "plugins/specclaw-review/lib/shannon_log.py",
+  "plugins/specclaw-review/tests/run-shannon-learn-tests.sh"
+ ],
+ "final": false,
+ "findings": [
+  {
+   "file": "plugins/specclaw-review/.claude-plugin/plugin.json",
+   "fp": "333b8166387d",
+   "in_delta": true,
+   "line": 1,
+   "message": "The diff changes plugin code and tests under plugins/specclaw-review (shannon.py, shannon_log.py, bin/specclaw-review, and the CLI contract that now requires --project) but touches no plugin version. Every plugins/*/.claude-plugin/plugin.json, every plugins/*/.codex-plugin/plugin.json and each marketplace.json plugins[] entry must be bumped together to the same new version, which is currently 0.9.20 per the last bump commit.",
+   "original_severity": "major",
+   "pass": "review",
+   "pre_existing": false,
+   "rule": "R1",
+   "scenario": "Review round 1 fix commit changes plugins/specclaw-review/lib/*.py and bin/specclaw-review; plugin.json and .claude-plugin/marketplace.json still carry 0.9.20 -> the changed plugin ships under an unchanged version, so installed copies do not update.",
+   "severity": "major"
+  },
+  {
+   "file": "plugins/specclaw-review/lib/shannon.py",
+   "fp": "d484640c9608",
+   "in_delta": true,
+   "line": 79,
+   "message": "The route_shape fix for 'login.php' was made by requiring len(segs) > 1 before host-stripping. That is an instance fix. A real host with no path, or with only a port, is no longer stripped, so the host stays in the route shape. Previously these collapsed to '/'. The condition should decide on whether the segment is host-like, using the FILE_EXT exclusion and the presence of a port. It should not decide on whether a path follows. Hosts whose TLD is in FILE_EXT (acme.sh, docs.acme.md) followed by a path are also kept in the route.",
+   "original_severity": "major",
+   "pass": "review",
+   "pre_existing": false,
+   "rule": "B1",
+   "scenario": "route_shape('app.example.test') or route_shape('app.example.test:8443') -> '/app.example.test' (expected '/'). route_shape('acme.sh/api/x') -> '/acme.sh/api/x' (expected '/api/x'). The host ends up in the logged route and in the fingerprint, so the same flaw on two hosts gets different fingerprints and the per-project trend and cross-project counts split. The new ROWS table covers neither the host-only nor the host:port-only variant.",
+   "severity": "major"
+  }
+ ],
+ "head": "cbc9afd6b95cd7ff6c3b280a4d94f11be4ed9c91",
+ "impact": [
+  ".github/workflows/ci.yml",
+  "plugins/specclaw-bf/bin/specclaw-bf-baseline",
+  "plugins/specclaw-bf/bin/specclaw-bf-bootstrap",
+  "plugins/specclaw-bf/bin/specclaw-bf-clarify",
+  "plugins/specclaw-bf/bin/specclaw-bf-domain-collect",
+  "plugins/specclaw-bf/bin/specclaw-bf-prototype",
+  "plugins/specclaw-bf/bin/specclaw-bf-quality-collect",
+  "plugins/specclaw-bf/bin/specclaw-bf-rebuild-collect",
+  "plugins/specclaw-bf/bin/specclaw-bf-replay",
+  "plugins/specclaw-bf/bin/specclaw-bf-status",
+  "plugins/specclaw-bf/bin/specclaw-bf-ui",
+  "plugins/specclaw-bf/lib/gm-paths.jq",
+  "plugins/specclaw-bf/tests/fixtures/analyze/domain/ui/Types.pas",
+  "plugins/specclaw-bf/tests/run-baseline-collect-tests.sh",
+  "plugins/specclaw-bf/tests/run-bf-collect-tests.sh",
+  "plugins/specclaw-bf/tests/run-bf-status-tests.sh",
+  "plugins/specclaw-bf/tests/run-blueprint-tests.sh",
+  "plugins/specclaw-bf/tests/run-bootstrap-gate-tests.sh",
+  "plugins/specclaw-bf/tests/run-item-split-tests.sh",
+  "plugins/specclaw-bf/tests/run-prototype-brief-contract-tests.sh"
+ ],
+ "model": "sonnet",
+ "passes": [
+  "review"
+ ],
+ "prompt_chars": 32216,
+ "round": 2,
+ "since": "575968f",
+ "status": "open",
+ "system_chars": 8946,
+ "tier": "review",
+ "tools": "",
+ "ts_end": 1795610968,
+ "ts_start": 1795610937
+}

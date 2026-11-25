@@ -1,0 +1,60 @@
+{
+ "counts": {
+  "blocker": 0,
+  "major": 2,
+  "minor": 0
+ },
+ "escalated": [
+  "911b2832f9eb"
+ ],
+ "files": [
+  "plugins/specclaw-review/lib/shannon.py",
+  "plugins/specclaw-review/tests/run-shannon-learn-tests.sh"
+ ],
+ "final": false,
+ "findings": [
+  {
+   "file": "plugins/specclaw-review/.claude-plugin/plugin.json",
+   "fp": "4826dc983266",
+   "in_delta": true,
+   "line": 1,
+   "message": "The previous round's R1 finding is not fixed. This round again changes plugin code (plugins/specclaw-review/lib/shannon.py) and its tests, and still bumps no version. Every plugins/*/.claude-plugin/plugin.json, every plugins/*/.codex-plugin/plugin.json and every plugins[] entry in .claude-plugin/marketplace.json must move together to the same new version, which is now above 0.9.20. The recent commits include no bump commit.",
+   "original_severity": "major",
+   "pass": "review",
+   "pre_existing": false,
+   "rule": "R1",
+   "scenario": "The PR changes plugins/specclaw-review/lib/shannon.py and bumps no plugin.json or marketplace.json version, so installed plugins stay at 0.9.20 and never pick up the new route_shape behaviour.",
+   "severity": "major"
+  },
+  {
+   "file": "plugins/specclaw-review/lib/shannon.py",
+   "fp": "911b2832f9eb",
+   "in_delta": true,
+   "line": 73,
+   "message": "_is_host returns True whenever `followed` is true, so the FILE_EXT exclusion no longer applies to any segment with a path after it. The earlier instance fix kept file-like first segments such as `login.php` out of host-stripping, but only for a lone segment. A first segment that is a real file name followed by more segments (PATH_INFO routes like `index.php/api/users`) is now stripped as a host. That fixes `acme.sh/x` and breaks the same class in the other direction. The decision has to separate real hosts from file names using something other than whether a path follows (for example a known-TLD list, or requiring a scheme or port for ambiguous FILE_EXT TLDs). The tests only cover the host-with-FILE_EXT-TLD side, so they would not catch this.",
+   "original_severity": "major",
+   "pass": "review",
+   "pre_existing": false,
+   "rule": "B1",
+   "scenario": "route_shape('index.php/api/users/42') -> HOST fullmatches 'index.php', followed=True, so it is treated as a host and the result is '/api/users/*' instead of '/index.php/api/users/*'. The same happens for 'login.php/admin' -> '/admin'. The route loses its entry-point segment, so the persisted route shape is wrong and may no longer match the real route.",
+   "severity": "major"
+  }
+ ],
+ "head": "b66f96ece5a21f78f5b15ca7120b018fe47db481",
+ "impact": [
+  "plugins/specclaw-review/lib/shannon_log.py"
+ ],
+ "model": "sonnet",
+ "passes": [
+  "review"
+ ],
+ "prompt_chars": 13045,
+ "round": 3,
+ "since": "cbc9afd",
+ "status": "escalate",
+ "system_chars": 8940,
+ "tier": "review",
+ "tools": "",
+ "ts_end": 1795611027,
+ "ts_start": 1795611008
+}
