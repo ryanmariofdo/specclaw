@@ -91,7 +91,7 @@ if [[ "$3" == "--resolve" ]]; then
   exit 0
 fi
 
-# --- jq-free JSON readers (shape lifted from bin/specclaw-party) ---
+# --- jq-free JSON readers  ---
 # A model writes this payload, so it may arrive wrapped in a fenced code block or
 # in prose. Both readers flatten the text and scan for the first key match rather
 # than requiring a bare, well-formed document.

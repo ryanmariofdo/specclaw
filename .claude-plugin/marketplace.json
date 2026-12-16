@@ -44,7 +44,7 @@
       "name": "specclaw-extras",
       "source": "./plugins/specclaw-extras",
       "version": "0.9.21",
-      "description": "Optional specclaw skills: auto, loop, learn, patterns, context, author-spec, debug, renumber and the review panel.",
+      "description": "Optional specclaw skills: auto, loop, learn, patterns, context, author-spec, debug and renumber.",
       "author": {
         "name": "Chandima Ranaweera"
       },

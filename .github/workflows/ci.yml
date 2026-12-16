@@ -106,8 +106,6 @@ jobs:
         run: bash plugins/specclaw/tests/run-quality-scan-tests.sh
       - name: Run change-numbering tests
         run: bash plugins/specclaw/tests/run-change-numbering-tests.sh
-      - name: Run party-mode tests
-        run: bash plugins/specclaw-extras/tests/run-party-tests.sh
       - name: Run prototype stack-resolver tests
         run: bash plugins/specclaw-bf/tests/run-prototype-stack-resolver-tests.sh
       - name: Run prototype screen-coverage tests

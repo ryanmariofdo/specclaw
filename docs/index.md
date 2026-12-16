@@ -30,7 +30,7 @@ Add-ons from the same marketplace are installed only when you need them:
 | `specclaw` | The lifecycle: init, propose, plan, build, verify, pr, status, archive | `/plugin install specclaw@chan4lk` |
 | `specclaw-bf` | Brownfield rebuilds: analyze, clarify, baseline, replay and rebuild a legacy app (`/specclaw-bf:bf-*`, see [the rebuild workflow](./rebuild-workflow.html)) | `/plugin install specclaw-bf@chan4lk` |
 | `specclaw-sync` | GitHub issues, Azure DevOps boards and PRs, Jira (`/specclaw-sync:*`) | `/plugin install specclaw-sync@chan4lk` |
-| `specclaw-extras` | auto, loop, learn, patterns, context, author-spec, debug, renumber and the review panel (`/specclaw-extras:*`) | `/plugin install specclaw-extras@chan4lk` |
+| `specclaw-extras` | auto, loop, learn, patterns, context, author-spec, debug and renumber (`/specclaw-extras:*`) | `/plugin install specclaw-extras@chan4lk` |
 
 All four share one version. When your config uses an add-on that is not installed, the session-start hook prints the install command.
 
@@ -63,7 +63,7 @@ Change 001 draws the whole app at low fidelity. Each later change edits only its
 
 ## Lean and full flow
 
-`flow: lean` (the default for new projects) keeps one file per change, `change.md`, and skips the review panel and code-review agents. Set `flow: full` in `.specclaw/config.yaml` for the older flow with `proposal.md`, `spec.md`, `design.md`, `tasks.md` and `verify-report.md`. A config with no `flow` key reads as `full`, so existing projects keep working.
+`flow: lean` (the default for new projects) keeps one file per change, `change.md`, and skips the code-review agents. Set `flow: full` in `.specclaw/config.yaml` for the older flow with `proposal.md`, `spec.md`, `design.md`, `tasks.md` and `verify-report.md`. A config with no `flow` key reads as `full`, so existing projects keep working.
 
 ## Project layout
 

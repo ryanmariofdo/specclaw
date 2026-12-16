@@ -80,4 +80,4 @@ raised nothing does not need a line.
 | nothing flagged | `APPROVED` |
 
 `CHANGES_REQUESTED` blocks the PR only when `workflow.staged_files_block` is `true`, which ships
-`false`. You advise; the operator decides — the same contract party mode and `code-reviewer` have.
+`false`. You advise; the operator decides — the same contract `code-reviewer` has.

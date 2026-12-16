@@ -17,7 +17,7 @@ drives the spec-first lifecycle `propose` → `plan` → `build` → `verify` �
   `block`, `off`). Pure logic is in `hooks/core/` (bun specs); `tests/*.test.ts` drive the real hooks under
   `claude plugin test`. It only reads `.specclaw/`, through `$.fs`; see `plugins/specclaw/MOD.md`.
 - `plugins/specclaw-bf/`, `plugins/specclaw-sync/`, `plugins/specclaw-extras/` — add-ons
-  (brownfield, tracker sync, automation/knowledge/review panel). Core never runs an add-on script
+  (brownfield, tracker sync, automation/knowledge). Core never runs an add-on script
   without a `command -v` guard; add-on scripts call core scripts by bare name, with a PATH fallback
   to `../../specclaw/bin`. All ten manifests and both marketplaces share one version.
 - `plugins/specclaw-review/` — the local review loop (change 044). It is python3-stdlib only: one core library
@@ -90,8 +90,7 @@ when `git.merge_on_finalize: true` (default `false`).
   are tested against shell/regex metacharacters.
 - **Version bump before every PR:** Claude and Codex manifests must remain in sync. `specclaw-pr`
   auto-bumps their patch version when `plugin.version_files` says the base version is unchanged.
-- **Hand-written Bash JSON must escape values.** `specclaw-party`'s `json_str` and
-  `specclaw-change-lock`'s `json_esc` escape backslashes/quotes before interpolation.
+- **Hand-written Bash JSON must escape values.** `specclaw-change-lock`'s `json_esc` escapes backslashes/quotes before interpolation.
 - **Azure DevOps PR descriptions have a character budget.** `specclaw-azdo-pr`'s `fit_description`
   keeps the description ≤ `azdo.pr_description_max` (default 3900, floor 1000; ADO rejects > 4000).
   Sections shrink lowest-value first (time accounting → staged files → verify excerpt → tests →
@@ -116,8 +115,8 @@ when `git.merge_on_finalize: true` (default `false`).
 - **Anchor dispatch locks at a true dispatch boundary.** Do not add lock acquisition to a `bin/`
   subcommand that may also be a standalone read-only inspection; acquire in the phase `SKILL.md`
   boundary and keep only idempotent release in the helper when necessary.
-- **Append-only, sum-on-read ledgers for cross-run counts.** `specclaw-timer`'s timeline and
-  `specclaw-party`'s session-spawn ledger write one JSON event per line and compute totals on read.
+- **Append-only, sum-on-read ledgers for cross-run counts.** `specclaw-timer`'s timeline writes
+  one JSON event per line and computes totals on read.
 - **Shared counter formats are caller contracts.** When `specclaw-parse-tasks --count` gained its
   deferred fourth field, every caller and its zero fallback changed together; `read` otherwise
   silently appends surplus fields to the last variable.
