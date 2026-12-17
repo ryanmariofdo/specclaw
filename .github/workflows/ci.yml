@@ -163,6 +163,8 @@ jobs:
         run: bash plugins/specclaw-sync/tests/run-jira-sync-tests.sh
       - name: Teach mode tests
         run: bash plugins/specclaw/tests/run-teach-tests.sh
+      - name: Interview tests
+        run: bash plugins/specclaw/tests/run-interview-tests.sh
       - name: Lint skill descriptions (no new offences)
         run: bash plugins/specclaw/tests/run-description-lint-tests.sh
 
