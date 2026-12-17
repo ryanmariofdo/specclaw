@@ -99,5 +99,16 @@ has "AC-4 reads only the given file" "Read only the one file" "$agent"
 has "AC-4 understood heading" "## What I understood" "$agent"
 has "AC-4 doubts heading" "## My doubts" "$agent"
 
+# --- AC-8: propose asks "brainstorm?" in both flows ------------------------------
+FULLP="$(cat "$SCRIPT_DIR/../references/full/propose.md")"; LEANP="$(cat "$SCRIPT_DIR/../skills/propose/SKILL.md")"
+has "AC-8 full flow asks brainstorm" 'Brainstorm first?' "$FULLP"
+has "AC-8 full flow step 2b sits before step 3" "2b. **Ask once" "${FULLP%%3. Generate*}"
+has "AC-8 full flow has a Brainstorm section" "## Brainstorm" "$FULLP"
+has "AC-8 carry-over rule is stated" "in this same chat" "$FULLP"
+has "AC-8 lean flow asks brainstorm" 'Brainstorm first?' "$LEANP"
+has "AC-8 lean flow points at the section" "references/full/propose.md" "$LEANP"
+words="$(wc -w < "$SCRIPT_DIR/../skills/propose/SKILL.md")"
+(( words <= 300 )) && ok "AC-8 lean propose stays at or under 300 words ($words)" || bad "AC-8 lean propose is $words words"
+
 printf '\nAll interview tests: %d passed, %d failed\n' "$pass" "$fail"
 [[ $fail -eq 0 ]]

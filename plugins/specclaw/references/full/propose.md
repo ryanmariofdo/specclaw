@@ -17,6 +17,8 @@ Create a new proposal for a change.
    From here on `<change-name>` means the full numbered name, prefix included.
 2. Create `.specclaw/changes/<change-name>/`. If the idea names an issue, work item or PR, run `specclaw-suggest .specclaw sync` and show any line it prints, at most once per session; if the user says no, run `specclaw-suggest .specclaw --dismiss sync`.
 
+2b. **Ask once: "Brainstorm first?"** Do it after the folder exists and before any proposal file is written. **No:** go on to step 3 as usual. **Yes:** create `status.md` as step 3 describes, tell the user to type `/specclaw:interview-me` and stop; that skill writes `proposal.md` itself. Skip this question when the carry-over below applies. See **Brainstorm**.
+
 3. Generate `proposal.md` from `$CLAUDE_PLUGIN_ROOT/templates/proposal.md`. Fill in: problem statement, proposed solution, scope (in / out), impact (files, complexity, risk), open questions.
    - Also generate `.specclaw/changes/<change-name>/status.md` from `$CLAUDE_PLUGIN_ROOT/templates/status.md`. Fill in: `{{title}}` and `{{change_name}}`, `{{date}}` / `{{updated}}` with today's date, and the phase rows — set Proposal status to `🟡 Draft` and the remaining phases (Spec, Design, Tasks, Build, Verify) to pending. Leave task/agent/issue sections empty for now.
 4. **Size the change** (spike / bounded / architectural) and write it into the proposal's
@@ -43,6 +45,14 @@ Create a new proposal for a change.
 10. **Once the user approves the proposal**, record the phase *and the size*: `specclaw-set-phase .specclaw <change-name> proposal approved --size <spike|bounded|architectural>`. If the operator overrode the classification in their approval reply, that is the size that gets recorded. A change recorded with no size reads as `architectural` everywhere — today's behaviour — so omitting the flag costs ceremony, never correctness. `specclaw-set-phase` is the only writer of phase state — it records `state.json`, upserts the Proposal row in `status.md`, and flips the `**Status:**` header of `proposal.md` to `✅ Approved`. Never hand-edit those rows or that header. Until approval the template's `🟡 Draft` row and header stand. Then run `specclaw-update-status .specclaw`, so the dashboard stops saying Draft.
 
 Do not proceed to `/specclaw:plan` until the user has approved the proposal.
+
+## Brainstorm
+
+"The proposal file" is `proposal.md` in the full flow and `change.md` in the lean flow. `/specclaw:interview-me` rewrites it whole after the user says the reader understood (`skills/interview-me/SKILL.md`).
+
+**Carry-over.** If a standalone `/specclaw:interview-me` ran earlier **in this same chat**, do not ask "brainstorm?". Write the discussion into `.specclaw/changes/<change-name>/interview/brain_dump.md` from the conversation (self-contained, as the skill describes), then run the skill's reviewer steps (cold-reader, `specclaw-interview check`, `understanding-<n>.md`, "did it understand?"). Write the proposal file only after "Yes". A new chat has lost the discussion; ask "brainstorm?" as usual.
+
+**Lean flow.** After "Yes", regenerate `change.md` and this change's own mock section. Never edit another change's section.
 
 ## Teaching mode (if `teach.enabled: true`)
 
