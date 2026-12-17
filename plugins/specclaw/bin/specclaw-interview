@@ -24,15 +24,15 @@ case "$1" in
   check)
     [[ -f "$2" ]] || { echo "specclaw-interview: no such file: $2" >&2; exit 2; }
     rc=0
-    for head in "What I understood" "My doubts"; do
+    for part in "What I understood" "My doubts"; do
       # Text under the heading, up to the next "## " heading, must not be blank.
-      body="$(awk -v h="## $head" '
-        { sub(/\r$/, "") }
+      body="$(awk -v h="## $part" '
+        { sub(/[[:space:]]+$/, "") }
         $0 == h { on = 1; next }
         /^## / { on = 0 }
         on' "$2")"
       if [[ -z "${body//[[:space:]]/}" ]]; then
-        echo "missing or empty: ## $head" >&2
+        echo "missing or empty: ## $part" >&2
         rc=1
       fi
     done

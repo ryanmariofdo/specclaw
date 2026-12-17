@@ -43,6 +43,9 @@ empty="$TMP/empty.md"; printf '## What I understood\n\n## My doubts\nnone\n' > "
 crlf="$TMP/crlf.md";   printf '## What I understood\r\nA thing.\r\n## My doubts\r\nnone\r\n' > "$crlf"
 
 bash "$INTERVIEW" check "$good" 2>/dev/null; check "AC-6 check: both parts exits 0" 0 $?
+trail="$TMP/trail.md"; printf '## What I understood \nA.\n## My doubts\t\nnone\n' > "$trail"
+bash "$INTERVIEW" check "$trail" 2>/dev/null; check "AC-6 check: trailing space on a heading exits 0" 0 $?
+[[ -x "$INTERVIEW" ]] && ok "specclaw-interview is executable" || bad "specclaw-interview is not executable"
 bash "$INTERVIEW" check "$crlf" 2>/dev/null; check "AC-6 check: CRLF reply exits 0" 0 $?
 err="$(bash "$INTERVIEW" check "$nodoubt" 2>&1 >/dev/null)"; rc=$?
 check "AC-6 check: missing heading exits 1" 1 "$rc"
