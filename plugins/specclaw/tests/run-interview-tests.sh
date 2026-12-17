@@ -70,5 +70,34 @@ D2="$SC/changes/002-y"; mkdir -p "$D2"; printf '# P\nno status line\n' > "$D2/pr
 bash "$SETPHASE" "$SC" 002-y proposal draft >/dev/null 2>&1
 check "AC-9 proposal without a Status line is untouched" "" "$(diff "$TMP/before" "$D2/proposal.md")"
 
+# --- AC-1..4, 7, 10: text checks on the skill and the reviewer charter ---------
+SKILL="$SCRIPT_DIR/../skills/interview-me/SKILL.md"
+AGENT="$SCRIPT_DIR/../agents/cold-reader.md"
+skill="$(cat "$SKILL")"; agent="$(cat "$AGENT")"
+has() { [[ "$3" == *"$2"* ]] && ok "$1" || bad "$1 — '$2' not found"; }
+has "AC-1 skill is manual-only" "disable-model-invocation: true" "$skill"
+has "AC-2 numbered rounds" "numbered rounds" "$skill"
+has "AC-2 recommended answer" "**recommended** answer" "$skill"
+has "AC-2 yes takes the recommended one" '"yes" takes the recommended' "$skill"
+has "AC-2 no assumptions" "**no assumptions**" "$skill"
+has "AC-2 picker is forbidden" "Never use \`AskUserQuestion\`" "$skill"
+has "AC-3 stop rule: user skip" "says to skip and proceed" "$skill"
+has "AC-3 stop rule: fully sure" "fully sure" "$skill"
+has "AC-3 bug opening questions" "how to reproduce" "$skill"
+has "AC-3 feature opening questions" "out of scope" "$skill"
+has "AC-3 standalone or for a change" "standalone, or for change" "$skill"
+has "AC-3 standalone writes nothing" "Write no files and start no reviewer" "$skill"
+has "AC-7 reviewer gets only the path" "**only the absolute path**" "$skill"
+has "AC-7 runs the check" "specclaw-interview check" "$skill"
+has "AC-7 retries once" "ask the agent once more" "$skill"
+has "AC-7 never writes the understanding itself" "never write the understanding yourself" "$skill"
+has "AC-10 stops past proposal" "Later than \`proposal\`:** stop and ask" "$skill"
+has "AC-10 force only after a yes" "only after a yes" "$skill"
+has "AC-4 reviewer model" "model: sonnet" "$agent"
+has "AC-4 reviewer tools" "tools: [Read]" "$agent"
+has "AC-4 reads only the given file" "Read only the one file" "$agent"
+has "AC-4 understood heading" "## What I understood" "$agent"
+has "AC-4 doubts heading" "## My doubts" "$agent"
+
 printf '\nAll interview tests: %d passed, %d failed\n' "$pass" "$fail"
 [[ $fail -eq 0 ]]
