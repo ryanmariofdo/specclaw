@@ -52,5 +52,23 @@ bash "$INTERVIEW" check 2>/dev/null; check "AC-6 check: no argument exits 2" 2 $
 bash "$INTERVIEW" check "$TMP/nope.md" 2>/dev/null; check "AC-6 check: missing file exits 2" 2 $?
 bash "$INTERVIEW" bogus x 2>/dev/null; check "usage: unknown verb exits 2" 2 $?
 
+# --- AC-9: set-phase proposal draft --------------------------------------------
+SETPHASE="$BIN/specclaw-set-phase"
+SC="$TMP/proj/.specclaw"; D="$SC/changes/001-x"
+mkdir -p "$D"
+printf '# P\n\n**Status:** ✅ Approved\n\nbody\n**Status:** body line\n' > "$D/proposal.md"
+bash "$SETPHASE" "$SC" 001-x proposal draft >/dev/null 2>&1; check "AC-9 draft at proposal phase needs no --force" 0 $?
+check "AC-9 header flips to Draft" "**Status:** 🟡 Draft" "$(sed -n 3p "$D/proposal.md")"
+check "AC-9 a later Status line is untouched" "**Status:** body line" "$(tail -1 "$D/proposal.md")"
+check "AC-9 status.md row says Draft" "1" "$(grep -c '🟡 Draft' "$D/status.md")"
+bash "$SETPHASE" "$SC" 001-x proposal approved >/dev/null 2>&1
+check "AC-9 approve flips it back" "**Status:** ✅ Approved" "$(sed -n 3p "$D/proposal.md")"
+bash "$SETPHASE" "$SC" 001-x tasks done >/dev/null 2>&1
+bash "$SETPHASE" "$SC" 001-x proposal draft >/dev/null 2>&1; check "AC-9 draft past proposal is refused" 3 $?
+bash "$SETPHASE" "$SC" 001-x proposal draft --force >/dev/null 2>&1; check "AC-9 draft past proposal works with --force" 0 $?
+D2="$SC/changes/002-y"; mkdir -p "$D2"; printf '# P\nno status line\n' > "$D2/proposal.md"; cp "$D2/proposal.md" "$TMP/before"
+bash "$SETPHASE" "$SC" 002-y proposal draft >/dev/null 2>&1
+check "AC-9 proposal without a Status line is untouched" "" "$(diff "$TMP/before" "$D2/proposal.md")"
+
 printf '\nAll interview tests: %d passed, %d failed\n' "$pass" "$fail"
 [[ $fail -eq 0 ]]
