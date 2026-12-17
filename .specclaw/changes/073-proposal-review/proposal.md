@@ -3,6 +3,8 @@
 **Created:** 2026-12-17
 **Status:** ✅ Approved
 
+Size waiver: about 1800 of the counted lines are deletions from the party-panel removal commit 44d5648, done at the developer's request before this change. This change itself adds about 266 production lines.
+
 ## Problem
 
 AI-written proposals rest on assumptions the user never sees. Today `propose` writes `proposal.md` straight from the request and lists whatever it could not settle under Open Questions. The old party panel (removed in commit 44d5648) did not help: its reviewers read only `proposal.md`, never said back what they understood, and so a misreading of the requirement stayed invisible.
