@@ -1,0 +1,13 @@
+{
+  "change": "073-proposal-review",
+  "phase": "build",
+  "branch": "specclaw/073-proposal-review",
+  "size": "architectural",
+  "phases": {
+    "proposal": {"status":"approved","at":"2026-12-17T07:40:43Z"},
+    "spec": {"status":"done","at":"2026-12-17T07:47:06Z"},
+    "design": {"status":"done","at":"2026-12-17T07:47:09Z"},
+    "tasks": {"status":"done","at":"2026-12-17T07:47:11Z"},
+    "build": {"status":"in-progress","at":"2026-12-17T07:59:22Z"}
+  }
+}
