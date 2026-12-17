@@ -12,14 +12,14 @@ Seven tasks in five waves. Everything that tests this change goes into one new s
 
 ### Wave 1 — the script and the reviewer charter
 
-- [ ] `T1` — `specclaw-interview` script, the new test suite and its CI line (AC-5, AC-6, AC-11)
+- [x] `T1` — `specclaw-interview` script, the new test suite and its CI line (AC-5, AC-6, AC-11)
   - Files: plugins/specclaw/bin/specclaw-interview, plugins/specclaw/tests/run-interview-tests.sh, .github/workflows/ci.yml
   - Estimate: small
   - Kind: backend
   - Context: 44000
   - Notes: `round <change>` and `check <file>` as in design.md. Exit 0, 1 for a failed check, 2 for usage. Shellcheck-clean. The suite starts here with the AC-5 and AC-6 cases (round on a missing folder, none, `1`+`3`; check with both headings, one missing, empty body, no argument, missing file) and ends with the usual `All ... passed` line.
 
-- [ ] `T3` — `cold-reader` agent charter (AC-4)
+- [x] `T3` — `cold-reader` agent charter (AC-4)
   - Files: plugins/specclaw/agents/cold-reader.md
   - Estimate: small
   - Kind: docs
@@ -28,7 +28,7 @@ Seven tasks in five waves. Everything that tests this change goes into one new s
 
 ### Wave 2 — the Draft move
 
-- [ ] `T2` — `specclaw-set-phase`: `proposal draft` flips the header to Draft (AC-9)
+- [x] `T2` — `specclaw-set-phase`: `proposal draft` flips the header to Draft (AC-9)
   - Files: plugins/specclaw/bin/specclaw-set-phase, plugins/specclaw/tests/run-interview-tests.sh
   - Depends: T1
   - Estimate: small
@@ -38,7 +38,7 @@ Seven tasks in five waves. Everything that tests this change goes into one new s
 
 ### Wave 3 — the skill
 
-- [ ] `T4` — `/specclaw:interview-me` skill and its text checks (AC-1, AC-2, AC-3, AC-7, AC-10)
+- [x] `T4` — `/specclaw:interview-me` skill and its text checks (AC-1, AC-2, AC-3, AC-7, AC-10)
   - Files: plugins/specclaw/skills/interview-me/SKILL.md, plugins/specclaw/tests/run-interview-tests.sh
   - Depends: T1, T2, T3
   - Estimate: medium
@@ -48,7 +48,7 @@ Seven tasks in five waves. Everything that tests this change goes into one new s
 
 ### Wave 4 — wiring and docs
 
-- [ ] `T5` — `propose` asks "brainstorm?" in both flows (AC-8)
+- [x] `T5` — `propose` asks "brainstorm?" in both flows (AC-8)
   - Files: plugins/specclaw/skills/propose/SKILL.md, plugins/specclaw/references/full/propose.md, plugins/specclaw/tests/run-interview-tests.sh
   - Depends: T4
   - Estimate: small
@@ -56,7 +56,7 @@ Seven tasks in five waves. Everything that tests this change goes into one new s
   - Context: 44000
   - Notes: Full flow: a new step 2b between step 2 and step 3, plus a Brainstorm section (carry-over rules, which file is "the proposal" per flow, lean rewrite rules). Lean: one line of about 25 words pointing at that section; the lean skill must stay at or under 300 words. Suite cases: the question and the pointer exist in both files, the lean word count, and the Brainstorm section exists. Run `run-lean-flow-tests.sh`.
 
-- [ ] `T6` — document the feature in the plugin `CLAUDE.md` (AC-12)
+- [x] `T6` — document the feature in the plugin `CLAUDE.md` (AC-12)
   - Files: plugins/specclaw/CLAUDE.md
   - Depends: T4
   - Estimate: small
@@ -66,7 +66,7 @@ Seven tasks in five waves. Everything that tests this change goes into one new s
 
 ### Wave 5 — version
 
-- [ ] `T7` — bump every plugin version to 0.9.22, in its own commit (AC-13)
+- [x] `T7` — bump every plugin version to 0.9.22, in its own commit (AC-13)
   - Files: plugins/specclaw/.claude-plugin/plugin.json, plugins/specclaw-bf/.claude-plugin/plugin.json, plugins/specclaw-dash/.claude-plugin/plugin.json, plugins/specclaw-extras/.claude-plugin/plugin.json, plugins/specclaw-fleet/.claude-plugin/plugin.json, plugins/specclaw-review/.claude-plugin/plugin.json, plugins/specclaw-sync/.claude-plugin/plugin.json, .claude-plugin/marketplace.json, plugins/specclaw/.codex-plugin/plugin.json, plugins/specclaw-bf/.codex-plugin/plugin.json, plugins/specclaw-dash/.codex-plugin/plugin.json, plugins/specclaw-extras/.codex-plugin/plugin.json, plugins/specclaw-fleet/.codex-plugin/plugin.json, plugins/specclaw-review/.codex-plugin/plugin.json, plugins/specclaw-sync/.codex-plugin/plugin.json
   - Depends: T1, T2, T3, T4, T5, T6
   - Estimate: small
