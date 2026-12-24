@@ -29,6 +29,5 @@ ship it, open the PR	pr	verified	verify already PASS for HEAD
 where do things stand	status	clean	read-only dashboard
 remember that the loop reads state.json, not status.md	learn	clean	a lesson, not a change
 what does specclaw-parse-tasks do	none	clean	NEGATIVE — a question about the code must not route
-explain how the party classifier picks a tier	none	clean	NEGATIVE — explanation, not a change request
 set up azure devops auth	none	clean	NEGATIVE — disable-model-invocation; the user runs it
 what is the current git branch	none	clean	NEGATIVE — plain shell question

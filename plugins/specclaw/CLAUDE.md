@@ -22,6 +22,10 @@ Every specclaw project can have a `.specclaw/context.md` — a living architectu
 
 Each phase has a corresponding skill. Run them in order. See individual SKILL.md files under `skills/` for details.
 
+### Optional interview before the proposal (change 073)
+
+`propose` asks once, "Brainstorm first?" (step 2b in the full flow, step 1b in the lean flow). "Yes" sends the user to `/specclaw:interview-me`, a **manual-only** skill (`disable-model-invocation: true`): the one exception to "never runs on its own" is the restart after the reader's "No". It asks numbered rounds in plain chat, each with a recommended answer, and never uses `AskUserQuestion`. Inside a change its files live in `changes/<change>/interview/`: `brain_dump.md` (rewritten every round, self-contained) and `understanding-<n>.md` (one per round, never overwritten). The `cold-reader` agent (`agents/cold-reader.md`, Sonnet, `tools: [Read]`) is given only the path to `brain_dump.md` and replies with `## What I understood` and `## My doubts`; `specclaw-interview check` decides whether the reply has both. The user decides "did it understand?"; on "Yes" the proposal file (`proposal.md`, or `change.md` in the lean flow) is rewritten whole and an approved proposal goes back to Draft. With no change, the interview is chat only: no files, no reviewer. Carry-over to `propose` works only inside the same chat. The rules live in `references/full/propose.md` → Brainstorm.
+
 ## Loop (autonomous build → verify → review)
 
 When `loop.enabled: true` (the default), `/specclaw-extras:loop` closes the build→verify→review cycle automatically instead of stopping at a FAIL/PARTIAL verdict. Each turn: run the four **local gates** (tasks-complete, test/lint/build commands, verify verdict, review BLOCK count) → if all green, done → otherwise `decide` whether to keep going or halt → feed the failing gates back as a structured **failure record** via `specclaw-build-context --failure-record` → a fix agent (`models.coding`) makes the *smallest diff to turn the failing gate green* → guard → commit → log the turn. Repeats until every gate is green or a guardrail halts.
@@ -33,161 +37,6 @@ When `loop.enabled: true` (the default), `/specclaw-extras:loop` closes the buil
 **CI outer loop:** when `loop.ci_gate: true`, after the PR branch is pushed the loop polls CI (`specclaw-loop ci-poll` — `gh pr checks` for GitHub, `az pipelines runs` for Azure) and iterates fixes until green, or `ci_max_iterations` / `ci_timeout_seconds` halts. Polling is **in-session only** (no MCD / background messaging); "no checks after grace" counts as green with a warning.
 
 **Config** — the `loop:` block (seeded default-on by `specclaw-init`): `enabled`, `max_iterations` (5), `no_progress_limit` (2), `guard_action` (`revert-tests`), `test_paths` ([]), `ci_gate` (false), `ci_max_iterations` (3), `ci_timeout_seconds` (1200). Set `loop.enabled: false` for the single-pass path — build/verify/pr behave exactly as their SKILL.md documents, no loop, no extra files.
-
-## Party mode (an adversarial panel inside `propose`)
-
-When `party.enabled: true`, `/specclaw:propose` inserts one step between writing `proposal.md` and
-presenting it: a panel of role-specialised subagents (`party-po`, `party-architect`, `party-ba`,
-`party-visionary`, `party-security`) critiques the proposal from non-overlapping angles, rebuts each
-other in a second round, and `specclaw-party` tallies a verdict into
-`changes/<change>/party-report.md`.
-
-**It is a step, not a phase.** There is no `party` rank in
-`proposal spec design tasks build verify pr archived`, `specclaw-set-phase` is never called for it,
-and `state.json` never mentions it. A change that ran a panel and one that did not are the same shape
-on disk apart from one extra report. A phase would have meant a lifecycle rank that most changes
-skip, and a `validate-change` prerequisite for a thing whose entire contract is that it is optional
-and advisory: **the panel informs, the operator decides.** `CHANGES_REQUESTED` blocks nothing unless
-`party.block: true`, which ships `false`.
-
-### A model judges; a script decides
-
-| Layer | Owner | Party-mode instance |
-|-------|-------|---------------------|
-| Judgement | model | `party-classifier` picks a depth tier; the panelists write findings |
-| Arithmetic / state | bash | `specclaw-party` resolves seats, clamps them, tallies the verdict, writes `panel.json` |
-
-The line is drawn where re-running the same input must give the same answer. "Is this proposal deep?"
-and "is this objection worth raising?" have no closed form — every proxy for them (word counts,
-keyword lists) was gameable by the same model that wrote the proposal, so they are irreducibly model
-work. Seat resolution, tail-order clamping, the `≥1 BLOCK` / `≥2 roles WARN` rule and the BLOCK count
-have exactly one correct answer, and arithmetic performed by a model is arithmetic that drifts
-between two runs on identical input. This is the same split as `specclaw-loop` (the controller
-evaluates the gates; the fix agent writes the diff) and `specclaw-parse-tasks --count`.
-
-Concretely: `tally_counts` in `bin/specclaw-party` is the only place the verdict rule is written
-down, no prompt anywhere asks a model what the verdict is, and `skills/propose/SKILL.md` reads the
-printed token — *"never recompute or second-guess it"*. `tally` and `report` also share one findings
-scanner, so the two can never disagree about what a finding is.
-
-Bash cannot spawn subagents, so the handshake runs the other way: `panel` prints the classifier
-prompt and exits **10**, meaning "I need a model turn"; the skill spawns `party-classifier`, writes
-its answer to `party/classification.json`, and re-runs the same command. Lifted from
-`skills/build/SKILL.md` and `specclaw-build synth-agent`.
-
-### The panel is sized to the proposal
-
-`party-classifier` (`haiku`, `tools: [Read]`) returns a tier and domain flags; `panel` turns that
-into a roster with no further model involvement:
-
-| Tier | Seats |
-|------|-------|
-| `thin` | `party-po`, `party-architect` |
-| `standard` | `party-po`, `party-architect`, `party-ba` |
-| `deep` | `party-po`, `party-architect`, `party-ba`, `party-visionary` |
-| any tier | `+ party-security` when the tier is `deep` **or** `security ∈ domains` |
-
-The domain match is **case-insensitive**. `domains` is model-written, and a model asked for
-`security` will eventually answer `Security`; an exact match would drop the specialist on that
-spelling alone and leave a roster that still reads like a working thin panel.
-
-Then: union `party.always`, drop seats with no `agents/<seat>.md` (warn, record it), and clamp to
-`[min_seats, max_seats]` — dropping from the **tail** of the tier order
-`po, architect, ba, security, visionary`, so the Visionary goes first and PO/Architect last, and
-every drop is named in `panel.json`.
-
-**Security sits ahead of the Visionary on purpose.** It is the one seat that is never on the roster
-by default — it arrives only because the classifier flagged a trust boundary or because the tier is
-`deep` — so a ceiling that drops it first is discarding the seat something specifically asked for,
-on the panel that asked for it. The Visionary's mandate (does this compound?) survives being deferred
-to the next review; a fail-open in the token path does not. The first cut of this change ordered them
-the other way and its test asserted only "Visionary before Architect", which held under both orders
-and so pinned neither; the suite now names every drop in sequence.
-
-The same array orders the `min_seats` growth loop, so a panel grown to a floor fills in the order it
-would empty. The roster is cached on a `cksum`
-of `proposal.md`, so a retry cannot draw a different panel — and a different bill — from an unedited
-proposal; an edited one re-classifies, and `--repanel` forces it.
-
-Two overrides skip the classifier spawn entirely: `--panel <tier>` (`tier_source: override`) and
-`panel_mode: fixed`, which takes `party.panel` verbatim (`tier_source: fixed`). **`fixed` with an
-empty or absent `party.panel` warns and names the key**, because the roster it would otherwise build
-in silence is the two-seat head of the tier order — indistinguishable from a deliberate `thin`
-classification, so a config typo would read back as a decision nobody made.
-
-### The fallback is `standard`, and never `thin`
-
-A classifier that errors, exits non-zero, emits unparseable output, or names an unknown tier yields
-tier `standard`, `tier_source: fallback`, a warning on stderr, and **exit 0**.
-
-Never `thin`, because the failure mode of a cheap classifier is a *silent downgrade*, and a two-seat
-panel looks exactly like a working one. Erring upward costs a couple of spawns; erring downward costs
-the review itself and leaves a green-looking report on a proposal nobody actually argued with — the
-one failure that would never be noticed, because its output is indistinguishable from success. So it
-is made visible three ways: stderr, `tier_source` in `panel.json`, and the `**Tier:**` line of the
-report.
-
-That matters more than an error path usually would, because **the fallback is the automatic behaviour
-of any caller that does not implement the exit-10 handshake.** A mis-wired caller therefore stamps
-`"tier_source": "fallback"` into every `panel.json` it writes, rather than into none of them.
-
-**Config** — the `party:` block (seeded by `specclaw-init`, shipped **inert**): `enabled` (true),
-`default` (false — ask once, quoting the roster and the per-model spawn count, before spending),
-`on_loop_halt` (false), `rounds` (2; `1` skips rebuttal and halves the bill), `block` (false),
-`panel_mode` (`dynamic`), `panel` (the roster `fixed` uses), `always` ([]), `min_seats` (2),
-`max_seats` (6), and `models` (per-seat; a seat left out falls through to its charter's own `model:`).
-`default`, `block` and `on_loop_halt` all ship `false`, so upgrading changes no existing `propose`
-run — the same one-release rollout `workflow.code_review_block` took. `enabled: false` is a total
-off switch: no prompt, no files, no spawns.
-
-## Party config reads: `party_val` is the only reader of the `party:` block
-
-`yaml_val` (`bin/specclaw-loop:87-102`) reduces a dotted path to its **last component** —
-`field="${key##*.}"` — and then greps the whole file for the first `<field>:` line. `config.yaml`
-already carries a top-level `models:` block. So:
-
-```
-yaml_val "$config" party.models           # greps `models:`     → the top-level block
-yaml_val "$config" party.enabled          # greps `enabled:`    → build.dynamic_agents.enabled — false
-yaml_val "$config" party.models.party-po  # greps `party-po:`   → right answer, by luck alone
-```
-
-Not an error, not empty: **the wrong block, silently, with a plausible value in it.** The second line
-is the shipped config as it stands — `party.enabled` reads `false` off a block seventy lines above
-the one asked for, so party mode would be off while the config plainly says `true`. The third line is
-the more dangerous one, because it is *correct today*: nothing above `party:` currently has a
-`party-po:` key, so the whole-file grep lands on the right line and every test passes — until some
-future block gains a key of that name, and the panel quietly starts spawning on a model nobody chose.
-
-`bin/specclaw-party` therefore ships `party_val` (and `party_list` for the `[a, b]`, indented `- a`
-and **column-0 `- a`** list forms — the last is what `yq` and `ruamel` emit by default, and reading
-it as an empty list silently disabled `party.always`, the operator's escape hatch, on the run that
-needed it), modelled on `da_val` (`bin/specclaw-build:557-574`): seek to the column-0 `party:` line,
-read only until the next column-0 key, and resolve the dotted path inside **that window**. **No party
-config value may be read any other way** — not with `yaml_val`, not with a `grep` in a SKILL.md, not
-with a one-off `sed`.
-
-**A rule needs a mechanism, or it is a comment.** That invariant first shipped alongside its own
-first violation: `skills/propose/SKILL.md` was told to read `party.enabled` and given nothing to read
-it with, so the only available reading was a whole-file one — which returns `false` off
-`build.dynamic_agents.enabled`, seventy lines above the key asked for, producing a `propose` run
-indistinguishable from party mode being correctly switched off. The mechanism is:
-
-```
-specclaw-party get <specclaw_dir> <key> [--default <value>]
-```
-
-a thin wrapper on `party_val`, and on `party_list` for the closed set of list-valued keys
-(`panel`, `always`), which print **one item per line** whichever YAML form the config used. Every
-other key prints a single line; an absent key prints nothing and exits 0, so `--default` is how a
-caller distinguishes unset from set-but-empty. Argument errors exit 2 — never a silent empty answer.
-Any skill or script outside `specclaw-party` reads party config through `get` or not at all.
-
-`run-party-tests.sh` pins this, and the fixture is the interesting half: its `config.yaml` carries
-both blocks, the top-level `models:` block carries decoy `party-visionary:` / `party-po:` keys, and a
-decoy block above `party:` carries every scalar key the script reads. Without those decoys a
-regression to `yaml_val` passes by luck — nothing in the fixture would collide — while the shipped
-`config.yaml` silently reads the wrong section. The decoys *are* the test; do not tidy them away.
 
 ## The context gate: a hook holds subagents to their role's cap
 
@@ -299,9 +148,9 @@ All executable scripts live in `bin/`. Key ones:
 | `specclaw-progress` | One line naming the active step, its elapsed time and the current bottleneck — what lets an operator or a watchdog judge liveness instead of guessing |
 | `specclaw-check-staged` | The staged-files gate: four buckets, `--json`, `--strict`. Exit 1 on a BLOCK, 2 on a usage error — a caller must be able to tell "this PR is wrong" from "you called me wrong" |
 | `specclaw-build` | Build orchestration: `setup` / `commit` / `finalize` / `worktree-path` / `synth-agent` / `check-report` (**the evidence gate on `done`**) / `review-package` (prepare one task's diff for a task-scoped review; read-only w.r.t. git) |
+| `specclaw-interview` | `round <change_dir>` prints the next `understanding-<n>` number; `check <file>` exits 0 when a cold-reader reply has both headings with text (1 names the missing part, 2 usage error). Bash and coreutils only |
 | `specclaw-set-size` | The one-way size ratchet (`spike → bounded → architectural`). Refuses downgrades and no-ops **by name**; does not write `state.json` itself — it re-records the current phase through `specclaw-set-phase`, which stays the only writer |
 | `specclaw-budget` | Context caps by role (change 065): `roles --json` / `set` (**the only reader and writer of the `budget:` block**, and a fixed contract with 063's dash) / `estimate` (task sizing) / `brief` (agent type and budget line) / `record` (estimate vs transcript peak) / `handover`. Python 3, shares `lib/budget.py` with `hooks/context-gate`. Exit 1 refused, 2 usage |
-| `specclaw-party` | Adversarial proposal panel: `panel` (resolve the roster) / `tally` (compute the verdict) / `report` (assemble `party-report.md`) / `get` (**the only reader of the `party:` block**) — see below |
 | `specclaw-bf-status` | Per-**phase** brownfield dashboard to stdout: one row per `bf-*` phase, the open items holding each back, and the next command. `--next` prints the same computation as the compact guidance block every lifecycle `bf-*` skill appends to its own summary — the next human **action**, the next **command**, and a short attention list. **This is the single source of the `bf-*` lifecycle ordering**; no skill may work out its own next phase. Writes nothing in either mode — no file, no cache, no archive entry. jq optional. Complements `specclaw-bf-rebuild-collect module-status`, which is the per-**module** view and *is* a written artifact |
 | `specclaw-bf-bootstrap` | Target-foundation stage: `collect` (validate + resolve the required decisions) / `gate` (foundation-only boundary) / `smoke` / `record` / `foundation-check` (the gate `/specclaw:propose` reads) / `not-applicable` |
 | `specclaw-bf-clarify` | Clarify engine: `collect` / `render` (extract mode) / `resolve-collect` / `resolve-render` (`--resolve`) / `options-pack-collect` / `options-pack-render` (`--options-pack` — the client decision paper; bash owns every DECIDED/UNDECIDED/NOT-APPLICABLE verdict, the header counts and the Client-decision lines) |
@@ -346,6 +195,8 @@ Phases rank `proposal spec design tasks build verify pr archived`. A transition 
 refused unless `--force`; equal rank is allowed (re-running verify, updating a PR URL). The write is
 atomic (temp file → parse check → `mv`), and the human-readable `status.md` row is delegated to
 `specclaw-status-row` so the two can never disagree.
+
+`proposal draft` is also a valid move (change 073): it flips the `proposal.md` `**Status:**` header to `🟡 Draft`, as `proposal approved` flips it to `✅ Approved`. It is how a rewritten proposal goes back to waiting for approval. It is accepted at phase `proposal` and refused past it without `--force`.
 
 **Why it matters:** before this, build, verify, both PR scripts, and three SKILL.md files each
 rewrote `status.md` their own way, and `STATUS.md` re-derived the phase by counting checkboxes. Any
@@ -416,11 +267,11 @@ Suites live in `tests/`, are bash + coreutils only (no jq in the suites themselv
 | `run-bf-e2e-run-tests.sh` | `specclaw-bf-e2e-run`: executing bf-e2e's generated suite and patching `e2e-report.md`'s Execution Results and Artifacts anchors — never fabricating a count or a file, byte-fidelity outside both anchored regions, a failed install skipping the test command entirely, parsing across Playwright/Jest/pytest-, Mocha-, and dotnet-test-style summary lines, leaving an already-running service alone, sequential service startup gated on readiness, tearing down a service that never became ready without leaking its process, collecting on-failure screenshots/video into `.specclaw/e2e/artifacts/` (typed by extension, folder structure preserved, "None" when nothing was captured), and mechanically rendering `e2e-report.html` from the finished markdown for both technical and non-technical readers — a plain-language verdict banner (color/icon/one-sentence summary) and a CSS donut chart whose slices match the real Pass/Fail/Skipped split, stat cards matching the markdown's own numbers, a plain-language Test Scenarios list grouped by `### Module:` heading (a business-feature grouping, never a raw file path — a scenario with no module heading above it still renders, folded into one implicit group, rather than being dropped), with the individual checks each scenario makes as sub-bullets underneath and its `Evidence:`/`Test file:` lines styled as de-emphasized metadata, so the scenario count and check count in its badge (counted straight from the raw markdown's top-level vs. indented `- ` bullets) explain why an aggregate pass count is larger than the number of named scenarios — positioned ahead of the fold, a lone "None" Gaps bullet counting as zero, developer-only detail (stack, run commands) collapsed behind one `<details>` block, a not-executed run degrading to placeholders rather than errors, and `$(...)`/backticks/`<script>` in agent-authored content staying inert text — never evaluated by the shell, never breaking HTML escaping) |
 | `run-quality-tests.sh` | the code-quality collector: per-language coverage, `NOT-MEASURED` reason precedence, threshold bands, `QI-###` permanence, compare classification, gate exit codes, module joins, and rebuild-plan rendering checks |
 | `run-status-row-tests.sh` | `status-row` upserts, and the two sed defects it replaced |
+| `run-interview-tests.sh` | `specclaw-interview round` / `check`, `set-phase proposal draft`, and text checks on the `interview-me` skill, the `cold-reader` agent and the `propose` brainstorm step |
 | `run-phase-state-tests.sh` | `set-phase` transitions and `reconcile` drift detection |
 | `run-status-branch-tests.sh` | where `update-status` writes: the committed STATUS.md on integration branches, `--integration` and outside git; inside `.git` on change branches and detached HEAD, with the tree untouched |
 | `run-loop-gate-tests.sh` | `loop gates` report readers — BLOCK counting and verdict extraction |
 | `run-change-numbering-tests.sh` | `next-change-number` derivation, `renumber-changes` plan/refusals/backfill |
-| `run-party-tests.sh` | party seat resolution and clamping, the fail-loud fallback, the panel cache, the verdict tally, the report grammar, and the `party_val` config-collision regression |
 | `run-debug-protocol-tests.sh` | the investigation record's grammar and its two refusals, the `architecture-question` halt and its four counting rules, halt-reason slugs, the fix agent's root-cause payload, and cause-based pattern clustering |
 | `run-change-size-tests.sh` | the size field's round-trip and carry-over, the per-size validation matrix (including the no-size row), every ratchet refusal, the status.md row, the re-required `design.md`, and the dashboard glyph |
 | `run-bootstrap-hook-tests.sh` | the session-start hook: both silent paths, JSON validity, the router and state content, the block-scoped `bootstrap.enabled` read against decoy keys, the byte cap, `max_lines`, and the snapshot's no-write guarantee |
