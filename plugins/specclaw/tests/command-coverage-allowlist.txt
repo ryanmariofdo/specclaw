@@ -1,0 +1,4 @@
+specclaw-auth-azdo
+specclaw-auth-jira
+specclaw-update-context
+specclaw-update-task-status
