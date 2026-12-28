@@ -28,7 +28,6 @@ sed \
   -e "s|^flow: full|flow: lean|" \
   "$PLUGIN_ROOT/templates/config.yaml" | awk '
     /^[a-z]/ { sect = $1 }
-    sect == "party:" && /^  enabled:/ { sub(/true/, "false") }
     sect == "workflow:" && /^  code_review:/ { sub(/true/, "false") }
     sect == "loop:" && /^  max_iterations:/ { sub(/[0-9]+/, "2") }
     { print }' > "$SPECCLAW_DIR/config.yaml"

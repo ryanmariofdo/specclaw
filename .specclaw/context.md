@@ -1,6 +1,6 @@
 # Project Context
 
-_Last updated: 2026-11-16 — 067-fleet-push-retry_
+_Last updated: 2026-12-24 — 073-proposal-review_
 
 ## Architecture Overview
 
@@ -17,7 +17,7 @@ drives the spec-first lifecycle `propose` → `plan` → `build` → `verify` �
   `block`, `off`). Pure logic is in `hooks/core/` (bun specs); `tests/*.test.ts` drive the real hooks under
   `claude plugin test`. It only reads `.specclaw/`, through `$.fs`; see `plugins/specclaw/MOD.md`.
 - `plugins/specclaw-bf/`, `plugins/specclaw-sync/`, `plugins/specclaw-extras/` — add-ons
-  (brownfield, tracker sync, automation/knowledge/review panel). Core never runs an add-on script
+  (brownfield, tracker sync, automation/knowledge). Core never runs an add-on script
   without a `command -v` guard; add-on scripts call core scripts by bare name, with a PATH fallback
   to `../../specclaw/bin`. All ten manifests and both marketplaces share one version.
 - `plugins/specclaw-review/` — the local review loop (change 044). It is python3-stdlib only: one core library
@@ -90,8 +90,7 @@ when `git.merge_on_finalize: true` (default `false`).
   are tested against shell/regex metacharacters.
 - **Version bump before every PR:** Claude and Codex manifests must remain in sync. `specclaw-pr`
   auto-bumps their patch version when `plugin.version_files` says the base version is unchanged.
-- **Hand-written Bash JSON must escape values.** `specclaw-party`'s `json_str` and
-  `specclaw-change-lock`'s `json_esc` escape backslashes/quotes before interpolation.
+- **Hand-written Bash JSON must escape values.** `specclaw-change-lock`'s `json_esc` escapes backslashes/quotes before interpolation.
 - **Azure DevOps PR descriptions have a character budget.** `specclaw-azdo-pr`'s `fit_description`
   keeps the description ≤ `azdo.pr_description_max` (default 3900, floor 1000; ADO rejects > 4000).
   Sections shrink lowest-value first (time accounting → staged files → verify excerpt → tests →
@@ -116,8 +115,8 @@ when `git.merge_on_finalize: true` (default `false`).
 - **Anchor dispatch locks at a true dispatch boundary.** Do not add lock acquisition to a `bin/`
   subcommand that may also be a standalone read-only inspection; acquire in the phase `SKILL.md`
   boundary and keep only idempotent release in the helper when necessary.
-- **Append-only, sum-on-read ledgers for cross-run counts.** `specclaw-timer`'s timeline and
-  `specclaw-party`'s session-spawn ledger write one JSON event per line and compute totals on read.
+- **Append-only, sum-on-read ledgers for cross-run counts.** `specclaw-timer`'s timeline writes
+  one JSON event per line and computes totals on read.
 - **Shared counter formats are caller contracts.** When `specclaw-parse-tasks --count` gained its
   deferred fourth field, every caller and its zero fallback changed together; `read` otherwise
   silently appends surplus fields to the last variable.
@@ -211,20 +210,21 @@ when `git.merge_on_finalize: true` (default `false`).
 
 <!-- Last 5 significant decisions from merged changes. Updated automatically on each PR merge. -->
 
-1. **2026-11-19 — 068-quality-scan-jq-arg-limit:** `specclaw-quality-scan` hands its function, duplication and
+1. **2026-12-24 — 073-proposal-review:** the party panel is removed. `propose` asks "brainstorm?" first;
+   `/specclaw:interview-me` (user-typed only) interviews the user, and the `cold-reader` agent, which reads
+   only `interview/brain_dump.md`, says back what it understood before the proposal is rewritten.
+2. **2026-11-19 — 068-quality-scan-jq-arg-limit:** `specclaw-quality-scan` hands its function, duplication and
    clone tables to `jq` by file (`--slurpfile`), never as `--argjson` command-line values: a large repo's table
    exceeded the argument limit (`Argument list too long`, exit 126; Linux caps one argument at 128 KiB).
-2. **2026-11-16 — 067-fleet-push-retry:** a fleet pod retries its push (attempts and pauses bounded by a delivery
+3. **2026-11-16 — 067-fleet-push-retry:** a fleet pod retries its push (attempts and pauses bounded by a delivery
    budget) and a push that fails every time is `exit=push-failed`, exit code 4, never a warning. With
    `fleet.bundle_claim` set (which requires `fleet.node_label`), unpushed commits are saved as a `git bundle`
    on a PVC, one `subPath` folder per repository URL and change; a later run resumes from it, and a bundle
    holding commits the branch lacks is never deleted or overwritten (it is set aside as `kept-<n>`).
-3. **2026-11-16 — 067-fleet-push-retry:** dispatch stamps the Job's wall-clock deadline (`FLEET_HARD_DEADLINE`)
+4. **2026-11-16 — 067-fleet-push-retry:** dispatch stamps the Job's wall-clock deadline (`FLEET_HARD_DEADLINE`)
    into the Job; the pod stops its agent 480 s and its pushes 180 s before it, so a pod that started late
    still records the run. The dispatcher's clock and the node's must agree to within about a minute.
-4. **2026-11-03 — 047-specclaw-mod:** the specclaw plugin ships a Claude Code mod (pane, band, status line,
+5. **2026-11-03 — 047-specclaw-mod:** the specclaw plugin ships a Claude Code mod (pane, band, status line,
    propose gate) in the same plugin, not a sixth one, so the five-plugins-one-version rule holds and
    installing specclaw turns it on. Mod command names allow only `[A-Za-z0-9_-]`, so `/specclaw:pane` is
    impossible; the command is `/specclaw-pane`.
-5. **2026-11-03 — 047-specclaw-mod:** the gate defaults to `warn` because every specclaw user now gets it;
-   it resolves paths through realPath and also holds edits to a change's `state.json`.

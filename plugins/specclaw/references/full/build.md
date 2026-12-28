@@ -1,6 +1,6 @@
 # specclaw build
 
-**Optional plugins:** `specclaw-gh-sync`, `specclaw-azdo-*` and `specclaw-jira-issue` come from specclaw-sync, and `specclaw-party` from specclaw-extras. Skip any step whose command is not on PATH (`command -v`).
+**Optional plugins:** `specclaw-gh-sync`, `specclaw-azdo-*` and `specclaw-jira-issue` come from specclaw-sync. Skip any step whose command is not on PATH (`command -v`).
 
 **First, run** `specclaw-ensure-init .specclaw` — idempotently creates `.specclaw/` if it doesn't exist (silent if already initialized; auto-inits using the current directory's basename as the project name).
 
@@ -225,7 +225,7 @@ size. Say so, name the command, and **stop there**:
 Detecting the drift is mechanical; acting on it is not. **An upgrade changes what the operator
 approved**, and a bounded → architectural upgrade makes `design.md` required again, so the next
 `validate-change` will stop until `/specclaw:plan --design-only` fills it. That is a decision to hand
-back, exactly as `reconcile --fix` declines downgrades and `party.block` leaves the verdict advisory.
+back, exactly as `reconcile --fix` declines downgrades.
 Never call `specclaw-set-size` on the operator's behalf, and never downgrade — the ratchet refuses it
 by name anyway.
 

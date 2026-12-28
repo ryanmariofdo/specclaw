@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# specclaw-interview — two small decisions for /specclaw:interview-me, so a script owns them, not a model.
+# Usage: specclaw-interview round <change_dir>   print the next understanding-<n> number
+#        specclaw-interview check <file>         exit 0 when the cold-reader reply has both parts
+# Exit: 0 ok, 1 check failed (names the missing part), 2 usage error.
+set -uo pipefail
+
+usage() { echo "usage: specclaw-interview round <change_dir> | check <file>" >&2; exit 2; }
+
+[[ $# -eq 2 ]] || usage
+
+case "$1" in
+  round)
+    max=0
+    for f in "$2"/interview/understanding-*.md; do
+      [[ -e "$f" ]] || continue
+      n="${f##*/understanding-}"; n="${n%.md}"
+      [[ "$n" =~ ^[0-9]+$ ]] || continue
+      n=$((10#$n))   # base ten: 08 is not octal
+      (( n > max )) && max=$n
+    done
+    echo $((max + 1))
+    ;;
+  check)
+    [[ -f "$2" ]] || { echo "specclaw-interview: no such file: $2" >&2; exit 2; }
+    rc=0
+    for part in "What I understood" "My doubts"; do
+      # Text under the heading, up to the next "## " heading, must not be blank.
+      body="$(awk -v h="## $part" '
+        { sub(/[[:space:]]+$/, "") }
+        $0 == h { on = 1; next }
+        /^## / { on = 0 }
+        on' "$2")"
+      if [[ -z "${body//[[:space:]]/}" ]]; then
+        echo "missing or empty: ## $part" >&2
+        rc=1
+      fi
+    done
+    exit "$rc"
+    ;;
+  *) usage ;;
+esac

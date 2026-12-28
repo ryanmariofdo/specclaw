@@ -289,9 +289,10 @@ mv "$tmpfile" "$STATE_FILE" || die "failed to install ${STATE_FILE}"
 trap - EXIT
 
 flip_proposal_header() {
+  local label="${1:-Approved}" icon="${2:-✅}"
   local proposal="${CHANGE_DIR}/proposal.md" flipped line cr
   local seen=0 changed=0 last=0 ok=1
-  local approved_re='^\*\*Status:\*\*[[:space:]]*(✅|🟢)?[[:space:]]*Approved'
+  local approved_re='^\*\*Status:\*\*[[:space:]]*(✅|🟢|🟡)?[[:space:]]*'"${label}"
   [ -f "$proposal" ] || return 0
   [ -w "$proposal" ] || { warn "${proposal} is read-only; its Status header was left as it was"; return 0; }
   flipped="$(mktemp "${CHANGE_DIR}/.proposal.md.XXXXXX")" || { warn "could not create a temp file next to ${proposal}"; return 0; }
@@ -306,7 +307,7 @@ flip_proposal_header() {
       if ! [[ "$line" =~ $approved_re ]]; then
         cr=""
         [[ "$line" == *$'\r' ]] && cr=$'\r'
-        line="**Status:** ✅ Approved${cr}"
+        line="**Status:** ${icon} ${label}${cr}"
         changed=1
       fi
     fi
@@ -321,8 +322,11 @@ flip_proposal_header() {
   return 0
 }
 
-if [ "$PHASE" = "proposal" ] && [ "$(printf '%s' "$STATUS" | tr '[:upper:]' '[:lower:]')" = "approved" ]; then
-  flip_proposal_header
+if [ "$PHASE" = "proposal" ]; then
+  case "$(printf '%s' "$STATUS" | tr '[:upper:]' '[:lower:]')" in
+    approved) flip_proposal_header Approved ✅ ;;
+    draft) flip_proposal_header Draft 🟡 ;;   # a rewritten proposal needs approving again
+  esac
 fi
 
 # ─── Reflect into status.md (FR2) ────────────────────────────────────────────
@@ -364,6 +368,7 @@ case "$(printf '%s' "$STATUS" | tr '[:upper:]' '[:lower:]')" in
   partial | warning | warn) ICON="⚠️" ;;
   in-progress | in_progress | running | started | building) ICON="🔨" ;;
   pending | todo | skipped) ICON="⏳" ;;
+  draft) ICON="🟡" ;;
   *) ICON="" ;;
 esac
 STATUS_TEXT="${ICON:+$ICON }${STATUS_TEXT_BODY}"

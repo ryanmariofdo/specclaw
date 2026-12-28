@@ -23,7 +23,7 @@ check "AC-1 flow: lean reads lean" '[ "$("$BIN/specclaw-flow" "$TMP/a/.specclaw"
 "$BIN/specclaw-init" "$TMP/b" demo "d" >/dev/null
 CFG="$TMP/b/.specclaw/config.yaml"
 section_val() { awk -v s="$1:" -v k="  $2:" '/^[a-z]/ { cur = $1 } cur == s && index($0, k) == 1 { print $2; exit }' "$CFG"; }
-check "AC-2 init writes lean defaults" '[ "$("$BIN/specclaw-flow" "$TMP/b/.specclaw")" = lean ] && [ "$(section_val party enabled)" = false ] && [ "$(section_val workflow code_review)" = false ] && [ "$(section_val loop max_iterations)" = 2 ]'
+check "AC-2 init writes lean defaults" '[ "$("$BIN/specclaw-flow" "$TMP/b/.specclaw")" = lean ] && [ "$(section_val workflow code_review)" = false ] && [ "$(section_val loop max_iterations)" = 2 ]'
 check "AC-2 mock exists with no external URLs" '[ -f "$TMP/b/.specclaw/mock/index.html" ] && ! grep -qE "(src|href)=\"(https?:)?//" "$TMP/b/.specclaw/mock/index.html"'
 
 # AC-3: a change.md-only change passes build validation and its tasks parse.

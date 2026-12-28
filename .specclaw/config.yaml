@@ -60,7 +60,7 @@ notifications:
 
 # GitHub Issues integration
 github:
-  sync: true    # Re-enabled 2026-07-24 — Issues now enabled on repo (has_issues=true), gh authed as chan4lk
+  sync: false   # Disabled 2026-12-17 at the developer's request: never create GitHub issues from specclaw
   repo: "chan4lk/specclaw"
   token: ""
   label: "specclaw"
