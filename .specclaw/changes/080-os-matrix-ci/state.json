@@ -1,0 +1,12 @@
+{
+  "change": "080-os-matrix-ci",
+  "phase": "tasks",
+  "branch": "",
+  "size": "architectural",
+  "phases": {
+    "proposal": {"status":"approved","at":"2026-12-28T05:46:41Z"},
+    "spec": {"status":"done","at":"2026-12-28T05:50:19Z"},
+    "design": {"status":"done","at":"2026-12-28T05:50:21Z"},
+    "tasks": {"status":"done","at":"2026-12-28T05:50:24Z"}
+  }
+}
