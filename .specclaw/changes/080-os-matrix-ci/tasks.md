@@ -20,7 +20,7 @@ Add the command check, add the OS matrix, then record the first run.
 
 ### Wave 2 — OS matrix
 
-- [ ] `T2` — Run the test job on three OSes and register the new check (AC-1 to AC-5)
+- [x] `T2` — Run the test job on three OSes and register the new check (AC-1 to AC-5)
   - Files: `.github/workflows/ci.yml`
   - Estimate: medium
   - Kind: config
