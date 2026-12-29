@@ -29,7 +29,7 @@ Add the command check, add the OS matrix, then record the first run.
 
 ### Wave 3 — First run
 
-- [ ] `T3` — Run CI on the fork and record what fails (AC-8)
+- [x] `T3` — Run CI on the fork and record what fails (AC-8)
   - Files: `.specclaw/changes/080-os-matrix-ci/first-run.md`
   - Estimate: small
   - Kind: docs

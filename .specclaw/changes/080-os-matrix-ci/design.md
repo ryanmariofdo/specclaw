@@ -40,5 +40,8 @@ None.
 ## Risks & Mitigations
 
 - Windows is slow (Linux takes 10–13 min): set `timeout-minutes: 90`.
+- The fleet step has `timeout-minutes: 30`: it hung on macOS and hid every later suite.
+- The Linux job keeps the name `Parser regression suite`, which the main repo requires.
+- Windows uses `actions/setup-python` for Python.
 - First run will likely be red: expected; recorded in `first-run.md`, fixed later.
 - The coverage check only proves a test mentions a command, not that it is tested well.
