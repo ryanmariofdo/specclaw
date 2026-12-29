@@ -7,7 +7,7 @@ on:
 
 jobs:
   test:
-    name: Parser regression suite
+    name: Parser regression suite${{ matrix.os != 'ubuntu-latest' && format(' ({0})', matrix.os) || '' }}
     # 080: Windows and macOS are warn-only (red, but not required checks).
     runs-on: ${{ matrix.os }}
     timeout-minutes: 90
@@ -123,6 +123,8 @@ jobs:
         run: python3 -c 'import yaml' || pip3 install --break-system-packages pyyaml
       - name: Run specclaw-fleet tests
         if: ${{ !cancelled() }}
+        # 080: hangs on macOS; fail here so later suites still run.
+        timeout-minutes: 30
         run: bash plugins/specclaw-fleet/tests/run-fleet-tests.sh
       - uses: oven-sh/setup-bun@v2
         if: ${{ !cancelled() }}
