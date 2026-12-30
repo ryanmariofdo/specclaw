@@ -10,7 +10,7 @@ jobs:
     name: Parser regression suite${{ matrix.os != 'ubuntu-latest' && format(' ({0})', matrix.os) || '' }}
     # 080: Windows and macOS are warn-only (red, but not required checks).
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 90
+    timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:

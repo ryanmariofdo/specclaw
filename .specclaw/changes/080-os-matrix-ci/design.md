@@ -39,7 +39,7 @@ None.
 
 ## Risks & Mitigations
 
-- Windows is slow (Linux takes 10–13 min): set `timeout-minutes: 90`.
+- Windows is slow (Linux takes 10–13 min): set `timeout-minutes: 120` (a Windows run took 89m45s).
 - The fleet step has `timeout-minutes: 30`: it hung on macOS and hid every later suite.
 - The Linux job keeps the name `Parser regression suite`, which the main repo requires.
 - Windows uses `actions/setup-python` for Python.

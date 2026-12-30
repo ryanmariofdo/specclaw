@@ -14,6 +14,14 @@ ShellCheck and manifest validation passed. The new command coverage check ran on
 21 failed. Same 308 failing check lines as the first attempt, apart from temporary folder names.
 Timing-ledger and the command coverage check passed. The first attempt was cancelled at 90 min.
 
+**Second run** `52444540449` (commit `af3dc7c`, 2026-12-29):
+
+- Linux passed under its required name, `Parser regression suite`.
+- Windows ran every step in 89m45s: the same 21 failed steps and 308 failing check lines.
+- macOS never started: GitHub could not provide a runner.
+
+The job limit was then raised from 90 to 120 min.
+
 The macOS list is **incomplete**: suites after the cut-off have not run there.
 Causes are read from log lines and are **likely**, not reproduced, unless marked "seen in log".
 
