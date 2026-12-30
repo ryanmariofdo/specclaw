@@ -398,6 +398,8 @@ accurate.
 
 Suites live in `tests/`, are bash + coreutils only (no jq in the suites themselves; `run-parser-tests.sh` shells out to it), and **every one must be registered in `.github/workflows/ci.yml`** — an unregistered suite silently never runs, which has happened twice.
 
+**A new `bin/` command in any plugin needs a test that names it** — `run-command-coverage-tests.sh` fails otherwise (change 080). Its allow-list holds the commands that predate the rule; do not add to it.
+
 | Suite | Covers |
 |-------|--------|
 | `run-parser-tests.sh` | tasks/AC/changed-files parsing (needs `jq` installed) |

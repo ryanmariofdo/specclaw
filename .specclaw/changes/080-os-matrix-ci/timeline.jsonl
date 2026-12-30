@@ -1,0 +1,3 @@
+{"ev":"start","span":"plan","kind":"phase","label":"plan","at":"2026-12-28T05:49:26Z","ts":1798436966}
+{"ev":"stop","span":"plan","at":"2026-12-28T05:51:34Z","ts":1798437094,"status":"ok"}
+{"ev":"start","span":"verify-1798446619","kind":"phase","label":"verify","at":"2026-12-28T08:30:20Z","ts":1798446619}

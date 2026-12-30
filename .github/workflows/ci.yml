@@ -7,168 +7,267 @@ on:
 
 jobs:
   test:
-    name: Parser regression suite
-    runs-on: ubuntu-latest
+    name: Parser regression suite${{ matrix.os != 'ubuntu-latest' && format(' ({0})', matrix.os) || '' }}
+    # 080: Windows and macOS are warn-only (red, but not required checks).
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v4
+      # Windows and macOS runners ship with jq.
       - name: Install jq
+        if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y jq
+      - name: Install bash 4+
+        if: runner.os == 'macOS'
+        run: brew install bash && echo "$(brew --prefix)/bin" >> "$GITHUB_PATH"
+      - uses: actions/setup-python@v5
+        if: runner.os == 'Windows'
+        with:
+          python-version: '3.x'
       - name: Run parser tests
+        if: ${{ !cancelled() }}
         run: bash plugins/specclaw/tests/run-parser-tests.sh
       - name: Run memory-aware-parallelism tests
+        if: ${{ !cancelled() }}
         run: bash plugins/specclaw/tests/run-memory-parallelism-tests.sh
       - name: Run long-running-orchestration tests
+        if: ${{ !cancelled() }}
         run: bash plugins/specclaw/tests/run-long-orchestration-tests.sh
       - name: Run synthesized-agent tests
+        if: ${{ !cancelled() }}
         run: bash plugins/specclaw/tests/run-synth-agent-tests.sh
       - name: Run shellcheck-gate tests
+        if: ${{ !cancelled() }}
         run: bash plugins/specclaw/tests/run-shellcheck-gate-tests.sh
       - name: Run STATUS.md branch tests
+        if: ${{ !cancelled() }}
         run: bash plugins/specclaw/tests/run-status-branch-tests.sh
       - name: Run bf collector tests
+        if: ${{ !cancelled() }}
         run: bash plugins/specclaw-bf/tests/run-bf-collect-tests.sh
       - name: Run replay-classification tests
+        if: ${{ !cancelled() }}
         run: bash plugins/specclaw-bf/tests/run-replay-classification-tests.sh
       - name: Run stub-registry tests
+        if: ${{ !cancelled() }}
         run: bash plugins/specclaw-bf/tests/run-stub-registry-tests.sh
       - name: Run bootstrap-gate tests
+        if: ${{ !cancelled() }}
         run: bash plugins/specclaw-bf/tests/run-bootstrap-gate-tests.sh
       - name: Run item-split tests
+        if: ${{ !cancelled() }}
         run: bash plugins/specclaw-bf/tests/run-item-split-tests.sh
       - name: Run blueprint + options-pack tests
+        if: ${{ !cancelled() }}
         run: bash plugins/specclaw-bf/tests/run-blueprint-tests.sh
       - name: Run C#/Pascal validation-body parser tests
+        if: ${{ !cancelled() }}
         run: bash plugins/specclaw-bf/tests/run-cs-body-parser-tests.sh
       - name: Run bf-status dashboard tests
+        if: ${{ !cancelled() }}
         run: bash plugins/specclaw-bf/tests/run-bf-status-tests.sh
       - name: Run baseline-collect co-ownership tests
+        if: ${{ !cancelled() }}
         run: bash plugins/specclaw-bf/tests/run-baseline-collect-tests.sh
       - name: Run bf-e2e-run execution tests
+        if: ${{ !cancelled() }}
         run: bash plugins/specclaw-bf/tests/run-bf-e2e-run-tests.sh
       - name: Run code-quality collector tests
+        if: ${{ !cancelled() }}
         run: bash plugins/specclaw-bf/tests/run-quality-tests.sh
       - name: Run status-row tests
+        if: ${{ !cancelled() }}
         run: bash plugins/specclaw/tests/run-status-row-tests.sh
       - name: Run phase-state tests
+        if: ${{ !cancelled() }}
         run: bash plugins/specclaw/tests/run-phase-state-tests.sh
       - name: Run change-lock tests
+        if: ${{ !cancelled() }}
         run: bash plugins/specclaw/tests/run-change-lock-tests.sh
       - name: Run headless PR / finalize tests
+        if: ${{ !cancelled() }}
         run: bash plugins/specclaw/tests/run-headless-pr-tests.sh
       - name: Run specclaw-review tests
+        if: ${{ !cancelled() }}
         run: bash plugins/specclaw-review/tests/run-review-tests.sh
       - name: Run azdo-issue fields tests
+        if: ${{ !cancelled() }}
         run: bash plugins/specclaw-sync/tests/run-azdo-issue-fields-tests.sh
       - name: Run azdo-issue history and tag tests
+        if: ${{ !cancelled() }}
         run: bash plugins/specclaw-sync/tests/run-azdo-issue-history-tests.sh
       - name: Run azdo-issue claim tests
+        if: ${{ !cancelled() }}
         run: bash plugins/specclaw-sync/tests/run-azdo-issue-claim-tests.sh
       - name: Run azdo-issue optin/whoami/records tests
+        if: ${{ !cancelled() }}
         run: bash plugins/specclaw-sync/tests/run-azdo-issue-optin-tests.sh
       - name: Run clean-loop status tests (GitHub)
+        if: ${{ !cancelled() }}
         run: bash plugins/specclaw/tests/run-review-status-tests.sh
       - name: Run clean-loop status tests (AzDO)
+        if: ${{ !cancelled() }}
         run: bash plugins/specclaw-sync/tests/run-azdo-review-status-tests.sh
       - name: Run release gate tests
+        if: ${{ !cancelled() }}
         run: bash plugins/specclaw-sync/tests/run-release-tests.sh
       - name: Ensure PyYAML for fleet tests
+        if: ${{ !cancelled() }}
         run: python3 -c 'import yaml' || pip3 install --break-system-packages pyyaml
       - name: Run specclaw-fleet tests
+        if: ${{ !cancelled() }}
+        # 080: hangs on macOS; fail here so later suites still run.
+        timeout-minutes: 30
         run: bash plugins/specclaw-fleet/tests/run-fleet-tests.sh
       - uses: oven-sh/setup-bun@v2
+        if: ${{ !cancelled() }}
         with:
           bun-version: 1.3.14
       - name: Install Claude Code for plugin validate and plugin test
+        if: ${{ !cancelled() }}
         run: npm install -g @anthropic-ai/claude-code@2.1.316
       - name: Run specclaw mod tests
+        if: ${{ !cancelled() }}
         run: bash plugins/specclaw/tests/run-mod-tests.sh
       - name: Run specclaw-fleet mod tests
+        if: ${{ !cancelled() }}
         run: bash plugins/specclaw-fleet/tests/run-mod-tests.sh
       - name: Run specclaw-dash mod tests
+        if: ${{ !cancelled() }}
         run: bash plugins/specclaw-dash/tests/run-mod-tests.sh
       - name: Run azdo PR description tests
+        if: ${{ !cancelled() }}
         run: bash plugins/specclaw-sync/tests/run-azdo-pr-description-tests.sh
       - name: Run loop-gate tests
+        if: ${{ !cancelled() }}
         run: bash plugins/specclaw/tests/run-loop-gate-tests.sh
       - name: Run lean-flow tests
+        if: ${{ !cancelled() }}
         run: bash plugins/specclaw/tests/run-lean-flow-tests.sh
       - name: Run screenshot tests
+        if: ${{ !cancelled() }}
         run: bash plugins/specclaw/tests/run-screenshot-tests.sh
       - name: Run done-guard tests
+        if: ${{ !cancelled() }}
         run: bash plugins/specclaw/tests/run-done-guard-tests.sh
       - name: Run size-cap tests
+        if: ${{ !cancelled() }}
         run: bash plugins/specclaw/tests/run-size-cap-tests.sh
       - name: Run context-gate tests
+        if: ${{ !cancelled() }}
         run: bash plugins/specclaw/tests/run-context-gate-tests.sh
       - name: Run plugin-split tests
+        if: ${{ !cancelled() }}
         run: bash plugins/specclaw/tests/run-plugin-split-tests.sh
       - name: Run preset-check tests
+        if: ${{ !cancelled() }}
         run: bash plugins/specclaw/tests/run-preset-check-tests.sh
       - name: Run quality-scan tests
+        if: ${{ !cancelled() }}
         run: bash plugins/specclaw/tests/run-quality-scan-tests.sh
       - name: Run change-numbering tests
+        if: ${{ !cancelled() }}
         run: bash plugins/specclaw/tests/run-change-numbering-tests.sh
       - name: Run party-mode tests
+        if: ${{ !cancelled() }}
         run: bash plugins/specclaw-extras/tests/run-party-tests.sh
       - name: Run prototype stack-resolver tests
+        if: ${{ !cancelled() }}
         run: bash plugins/specclaw-bf/tests/run-prototype-stack-resolver-tests.sh
       - name: Run prototype screen-coverage tests
+        if: ${{ !cancelled() }}
         run: bash plugins/specclaw-bf/tests/run-prototype-screen-coverage-tests.sh
       - name: Run prototype status-machine tests
+        if: ${{ !cancelled() }}
         run: bash plugins/specclaw-bf/tests/run-prototype-status-machine-tests.sh
       - name: Run prototype readiness-scope tests
+        if: ${{ !cancelled() }}
         run: bash plugins/specclaw-bf/tests/run-prototype-readiness-scope-tests.sh
       - name: Run prototype brief-contract tests
+        if: ${{ !cancelled() }}
         run: bash plugins/specclaw-bf/tests/run-prototype-brief-contract-tests.sh
       - name: Run prototype id-permanence tests
+        if: ${{ !cancelled() }}
         run: bash plugins/specclaw-bf/tests/run-prototype-id-permanence-tests.sh
       - name: Run prototype gate tests
+        if: ${{ !cancelled() }}
         run: bash plugins/specclaw-bf/tests/run-prototype-gates-tests.sh
       - name: Run prototype checklist tests
+        if: ${{ !cancelled() }}
         run: bash plugins/specclaw-bf/tests/run-prototype-checklist-tests.sh
       - name: Run prototype byte-identity tests
+        if: ${{ !cancelled() }}
         run: bash plugins/specclaw-bf/tests/run-prototype-byte-identity-tests.sh
       - name: Run debug-protocol tests
+        if: ${{ !cancelled() }}
         run: bash plugins/specclaw-extras/tests/run-debug-protocol-tests.sh
       - name: Run change-size tests
+        if: ${{ !cancelled() }}
         run: bash plugins/specclaw/tests/run-change-size-tests.sh
       - name: Run session-bootstrap hook tests
+        if: ${{ !cancelled() }}
         run: bash plugins/specclaw/tests/run-bootstrap-hook-tests.sh
       - name: Run plugin-suggestion and lesson-record tests
+        if: ${{ !cancelled() }}
         run: bash plugins/specclaw/tests/run-suggest-tests.sh
       - name: Run description-lint meta tests
+        if: ${{ !cancelled() }}
         run: bash plugins/specclaw/tests/run-lint-meta-tests.sh
       # The lint itself. Pure bash, no network, no API key — cheap enough to run
       # on every push, which is the whole reason the expensive routing suite is
       # a separate, nightly workflow.
       - name: Run task-review gate tests
+        if: ${{ !cancelled() }}
         run: bash plugins/specclaw/tests/run-task-review-tests.sh
       - name: Run timing-ledger tests
+        if: ${{ !cancelled() }}
         run: bash plugins/specclaw/tests/run-timing-tests.sh
       - name: Run staged-files audit tests
+        if: ${{ !cancelled() }}
         run: bash plugins/specclaw/tests/run-staged-files-tests.sh
       - name: Run infosec-reviewer tests
+        if: ${{ !cancelled() }}
         run: bash plugins/specclaw/tests/run-infosec-reviewer-tests.sh
       - name: Run infosec trigger tests
+        if: ${{ !cancelled() }}
         run: bash plugins/specclaw/tests/run-infosec-trigger-tests.sh
       - name: Run infosec eval case tests
+        if: ${{ !cancelled() }}
         run: bash plugins/specclaw/tests/run-infosec-eval-cases-tests.sh
       - name: Run build-context security rules tests
+        if: ${{ !cancelled() }}
         run: bash plugins/specclaw/tests/run-build-context-security-tests.sh
       - name: Run security gate tests
+        if: ${{ !cancelled() }}
         run: bash plugins/specclaw/tests/run-security-gate-tests.sh
       - name: Run narration-gate tests
+        if: ${{ !cancelled() }}
         run: bash plugins/specclaw-bf/tests/run-narration-gate-tests.sh
       - name: Run Codex skill adapter tests
+        if: ${{ !cancelled() }}
         run: bash plugins/specclaw/tests/run-codex-skill-tests.sh
       - name: Run Codex plugin package tests
+        if: ${{ !cancelled() }}
         run: bash plugins/specclaw/tests/run-codex-plugin-tests.sh
       - name: Run Jira sync tests
+        if: ${{ !cancelled() }}
         run: bash plugins/specclaw-sync/tests/run-jira-sync-tests.sh
       - name: Teach mode tests
+        if: ${{ !cancelled() }}
         run: bash plugins/specclaw/tests/run-teach-tests.sh
       - name: Lint skill descriptions (no new offences)
+        if: ${{ !cancelled() }}
         run: bash plugins/specclaw/tests/run-description-lint-tests.sh
+      - name: Run command coverage tests
+        if: ${{ !cancelled() }}
+        run: bash plugins/specclaw/tests/run-command-coverage-tests.sh
 
   shellcheck:
     name: ShellCheck bin scripts
