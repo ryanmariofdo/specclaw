@@ -22,7 +22,23 @@ Timing-ledger and the command coverage check passed. The first attempt was cance
 
 The job limit was then raised from 90 to 120 min.
 
-The macOS list is **incomplete**: suites after the cut-off have not run there.
+**Third run** `52676270309` (commit `b24963d`, 2026-12-30), 120 min limit. All jobs finished.
+
+| Job | Time | Failed steps | Never ran |
+|-----|------|--------------|-----------|
+| ubuntu-latest | 11 min | 1 (fleet) | none |
+| macos-latest | 46 min | 12 | none, but fleet was cut off at its 30 min limit |
+| windows-latest | 90 min | 21 (same steps as before) | none |
+
+- **Linux fleet:** two "concurrent dispatch" claim checks (AC6) failed. They passed on the two earlier
+  runs, so likely flaky; the main repo has since merged a fix for claim races.
+- **macOS suites that now report for the first time:** preset-check (2 checks), party-mode (1),
+  prototype stack-resolver (1), status-machine (4), readiness-scope (6), gates (4), infosec eval
+  cases (4), teach mode (1: temp path differs). Causes not looked into.
+
+The tables below describe the first run.
+
+In the first run the macOS list was incomplete: suites after the cut-off did not run.
 Causes are read from log lines and are **likely**, not reproduced, unless marked "seen in log".
 
 ## macOS
@@ -801,4 +817,152 @@ FAIL: 063 AC-7 --undismiss failure (rodir) says so, exit 1, config unchanged
 ```text
 --- errors ---
 ##[error]The operation was canceled.
+```
+
+## macOS full detail, third run
+
+#### `bash plugins/specclaw-bf/tests/run-replay-classification-tests.sh`
+
+```text
+FAIL — the same fixture is legal once the scenario is marked PROVISIONAL
+FAIL — a missing seam layer fails the record rather than defaulting
+FAIL — a module tag absent from module-map.md fails the record
+FAIL — that error names the missing module heading
+--- errors ---
+##[error]Process completed with exit code 1.
+```
+
+#### `bash plugins/specclaw-bf/tests/run-blueprint-tests.sh`
+
+```text
+FAIL — the genuinely open PQ is reported, alone
+FAIL — an open PQ makes the blueprint PROVISIONAL, not COMPLETE
+FAIL — the status line names the open PQ
+FAIL — the open PQ is listed in the Open Questions section
+FAIL — header carries exactly one open-pending-questions line
+FAIL — Open Questions does not simultaneously claim None
+FAIL — a PQ id with no registry entry fails the run
+FAIL — the refusal names the untracked PQ id
+FAIL — a malformed System Context diagram fails the run
+FAIL — the refusal names which top-level diagram
+FAIL — a diagram with an unrecognised opening type fails the run
+FAIL — the refusal lists the accepted diagram types
+FAIL — a declared source that does not exist fails the run
+FAIL — the refusal names the phantom source
+--- errors ---
+blueprint + options-pack suite: 125 passed, 14 failed
+##[error]Process completed with exit code 1.
+```
+
+#### `bash plugins/specclaw-bf/tests/run-quality-tests.sh`
+
+```text
+FAIL: 15a all three tools measured exactly the 3 files the filter kept (want '3/3/3/3', got '3/3/3/0')
+FAIL: 23h the clone carries a fragment hash as its identity (got '')
+FAIL: 25c a 30-line clone registers a QI
+FAIL: 25d registered under the duplication-clone metric (one side empty — want 'duplication-clone', got '')
+FAIL: 25e with the duplicated line count as its measured value (want '30', got 'null')
+FAIL: 25f an unchanged re-run keeps the same QI id (one side empty — want '', got '')
+FAIL: 25g a clone that disappears is marked resolved (one side empty — want 'resolved', got '')
+FAIL: 25h and is never deleted — the id is still in the registry (want '1', got '0')
+FAIL: 28e one clone stored, but every qualifying clone still registered (want '1/3', got '1/0')
+--- errors ---
+passed: 327
+failed: 9
+##[error]Process completed with exit code 1.
+```
+
+#### `bash plugins/specclaw-fleet/tests/run-fleet-tests.sh`
+
+```text
+FAIL: R11 a deadline pushes the change branch and opens the (draft) PR for claude and codex; nothing is pushed before the workspace exists
+FAIL: R050 AC-5 a pod dispatched from feature/<m> opens its PR (real or draft) into feature/<m>; FLEET_PR_TARGET overrides; an ordinary run resolves git.base_branch, else the dispatched ref
+--- errors ---
+##[error]The action 'Run specclaw-fleet tests' has timed out after 30 minutes.
+```
+
+#### `bash plugins/specclaw/tests/run-preset-check-tests.sh`
+
+```text
+FAIL: Security AC-3 two deleted rules is reported
+FAIL: Security AC-3 rule moved under ## Tests is reported
+--- errors ---
+##[error]Process completed with exit code 1.
+```
+
+#### `bash plugins/specclaw-extras/tests/run-party-tests.sh`
+
+```text
+FAIL: AC3 the domain is recorded as written, not normalised — expected 'SeCurItY', got 'Security'
+--- errors ---
+280 passed, 1 failed
+##[error]Process completed with exit code 1.
+```
+
+#### `bash plugins/specclaw-bf/tests/run-prototype-stack-resolver-tests.sh`
+
+```text
+FAIL — FAITHFUL repo: stops on the policy, before the stack
+--- errors ---
+missing [not REINTERPRET] in: ERROR: the frontend stack is not fully decided.
+prototype stack-resolver suite: 41 passed, 1 failed
+##[error]Process completed with exit code 1.
+```
+
+#### `bash plugins/specclaw-bf/tests/run-prototype-status-machine-tests.sh`
+
+```text
+FAIL — …and once promoted to a DECIDED CQ the marker clears itself
+FAIL — …and the prototype is ready again
+FAIL — a stack decision changed after approval: NOT-READY
+FAIL — …and the reason names the stack, not the screens
+--- errors ---
+prototype status-machine suite: 25 passed, 4 failed
+##[error]Process completed with exit code 1.
+```
+
+#### `bash plugins/specclaw-bf/tests/run-prototype-readiness-scope-tests.sh`
+
+```text
+FAIL — an in-scope screen with no approved prototype blocks
+FAIL — …and the raw line names the exact screen
+FAIL — …and the manifest lists it as uncovered
+FAIL — …and the reason is recorded, not just printed
+FAIL — a briefed but unapproved screen still blocks
+FAIL — …and the screen it fails to cover is named
+--- errors ---
+prototype readiness-scope suite: 16 passed, 6 failed
+##[error]Process completed with exit code 1.
+```
+
+#### `bash plugins/specclaw-bf/tests/run-prototype-gates-tests.sh`
+
+```text
+FAIL — framework changed after approval: refused
+FAIL — language changed after approval: refused
+FAIL — a FAITHFUL rebuild is not applicable, even with a manifest sitting there
+FAIL — …and bootstrap says nothing about a prototype
+--- errors ---
+prototype gates suite: 25 passed, 4 failed
+##[error]Process completed with exit code 1.
+```
+
+#### `bash plugins/specclaw/tests/run-infosec-eval-cases-tests.sh`
+
+```text
+FAIL: AC-12 runner prints catch rate, false-alarm rate and model
+FAIL: AC-12 a fixed sample that draws a BLOCK counts as a false alarm
+FAIL: AC-12 an emoji, list-number, ## Block heading is read as the gate reads it (catch and false alarm)
+FAIL: AC-12 a keyword in prose or code, not in a finding, is not a catch
+--- errors ---
+##[error]Process completed with exit code 1.
+```
+
+#### `bash plugins/specclaw/tests/run-teach-tests.sh`
+
+```text
+FAIL: T5 custom relative dir — expected '/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.yKsvNHlId5/proj/site/learn', got '/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.yKsvNHlId5/proj/docs/syllabus'
+--- errors ---
+17 passed, 1 failed
+##[error]Process completed with exit code 1.
 ```
