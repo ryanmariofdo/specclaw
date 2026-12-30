@@ -152,6 +152,7 @@ jobs:
         if: ${{ !cancelled() }}
         run: bash plugins/specclaw/tests/run-lean-flow-tests.sh
       - name: Run screenshot tests
+        if: ${{ !cancelled() }}
         run: bash plugins/specclaw/tests/run-screenshot-tests.sh
       - name: Run done-guard tests
         if: ${{ !cancelled() }}
